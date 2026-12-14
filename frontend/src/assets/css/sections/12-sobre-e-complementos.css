@@ -1,0 +1,265 @@
+
+
+.sobre-card-header {
+    margin-bottom: 20px;
+}
+
+.sobre-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.sobre-header img {
+    width: 34px;
+    height: 34px;
+}
+
+.sobre-header h2 {
+    margin: 0;
+}
+
+.sobre-header p {
+    margin: 0;
+    color: var(--text-muted);
+}
+
+.sobre-descricao {
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.sobre-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.sobre-info-item {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.sobre-info-item div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sobre-info-item a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.sobre-info-item a:hover {
+    text-decoration: underline;
+}
+
+.sobre-fluxo {
+    margin-bottom: 20px;
+}
+
+.sobre-fluxo h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.sobre-fluxo-texto {
+    margin-bottom: 24px;
+}
+
+.sobre-fluxo-texto h4 {
+    color: var(--primary);
+    margin-bottom: 8px;
+}
+
+.sobre-fluxo-texto p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-secondary);
+}
+
+.alerta-margem {
+    background: #fdf6f0;
+    border: 1px solid #f0d4c8;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+}
+
+.alerta-margem-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.alerta-margem-titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.alerta-margem-titulo h3 {
+    margin: 0;
+    font-size: 16px;
+    color: #4a3f3a;
+}
+
+.alerta-margem-badge {
+    background: #b85a4a;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 12px;
+    min-width: 24px;
+    text-align: center;
+}
+
+.alerta-margem-icone {
+    font-size: 28px;
+    line-height: 1;
+}
+
+.alerta-margem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.alerta-margem-item {
+    background: white;
+    border-radius: 8px;
+    padding: 12px 14px;
+    border: 1px solid #f0d4c8;
+    transition: all 0.2s;
+}
+
+.alerta-margem-item:hover {
+    border-color: #b85a4a;
+    box-shadow: 0 2px 8px rgba(184, 90, 58, 0.1);
+}
+
+.alerta-margem-item-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.alerta-margem-item-nome {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.alerta-margem-item-margem {
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.alerta-margem-bar {
+    width: 100%;
+    height: 6px;
+    background: #f0e8e4;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+
+.alerta-margem-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+}
+
+.alerta-margem-item-precos {
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+}
+
+.alerta-margem-item-precos span {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.alerta-margem-mais {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 8px;
+    background: white;
+    border-radius: 8px;
+    border: 1px dashed #d4c8c0;
+}
+
+.alerta-margem-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid #f0e4dc;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.sobre-grid-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.sobre-card {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 18px;
+    background: var(--bg-card);
+}
+
+.sobre-card > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.sobre-card > div:first-child h4 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.sobre-card p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.sobre-exemplo {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--bg-hover);
+    padding: 8px;
+    border-radius: 4px;
+}
+
+.sobre-destaque {
+    color: var(--primary);
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}

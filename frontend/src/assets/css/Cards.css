@@ -1,0 +1,54 @@
+.imp-card.card {
+    border-radius: 12px;
+    box-shadow: none;
+    min-width: 0;
+    transition: border-color 180ms ease, background-color 180ms ease;
+}
+.imp-card.card > h2, .imp-card.card > h3 {
+    font-family: var(--font-body);
+    font-weight: 650;
+    letter-spacing: -.025em;
+}
+.imp-card.card > h2 { padding-bottom: 12px; border-bottom: 1px solid var(--border-color); }
+.imp-card.card.status-card {
+    position: relative;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    border-top: 2px solid #b88b4a;
+    margin-bottom: 0;
+}
+.imp-card .status-card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid currentColor;
+}
+.imp-card .status-card-icon svg { width: 20px; height: 20px; }
+.imp-card .status-card-content { width: 100%; min-width: 0; gap: 5px; }
+.imp-card .status-card-title { order: -1; font-weight: 500; line-height: 1.4; }
+.imp-card .status-card-value {
+    font-family: var(--font-body);
+    font-size: clamp(18px, 2vw, 27px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.045em;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+}
+.imp-card .status-card-subtitle { line-height: 1.45; }
+.imp-card.card-danger, .imp-card.card-warning, .imp-card.card-orange, .imp-card.card-success { border-left-width: 3px; }
+.imp-card .stats-number { font-family: var(--font-body); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.imp-card .pedido-card { border-radius: 9px; box-shadow: none; transition: border-color 180ms ease; }
+.imp-card .pedido-card:hover { box-shadow: none; }
+.imp-card.card-cozinha .cozinha-title { border-bottom-width: 1px; }
+@media (max-width: 768px) {
+    .imp-card.card.status-card { gap: 8px; }
+    .imp-card .status-card-icon { width: 32px; height: 32px; }
+    .imp-card .status-card-icon svg { width: 17px; height: 17px; }
+    .imp-card .status-card-value { font-size: 19px; }
+    .imp-card .status-card-title { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .imp-card.card, .imp-card .pedido-card { transition: none; }
+}

@@ -1,8 +1,7 @@
 const express = require('express');
-const { limparComandas } = require('../controllers/cleanupController');
 
 const router = express.Router();
 
-router.delete('/cleanup/comandas', limparComandas);
+router.delete('/cleanup/comandas', (req,res) => res.status(410).json({ mensagem: 'Limpeza automática desativada' }));
 
 module.exports = router;

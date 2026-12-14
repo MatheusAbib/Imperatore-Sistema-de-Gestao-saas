@@ -1,0 +1,194 @@
+
+
+
+.comandas-list h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.comanda-form {
+    margin-bottom: 15px;
+}
+
+.btn-nova-comanda {
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    background-color: #6b8c4a;
+}
+
+.btn-nova-comanda:hover{
+    background-color: var(--green-hover);
+}
+
+.atendente-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 20px;
+}
+
+.comanda-inputs {
+    display: flex;
+    gap: 10px;
+}
+
+.comanda-inputs input {
+    flex: 1;
+}
+
+.comanda-inputs .btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #6b8c4a;
+}
+
+.comanda-inputs .btn:hover {
+    background-color: var(--green-hover);
+}
+
+.comanda-form input[type="text"] {
+    width: 100%;
+}
+
+.comanda-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.comanda-header h2 {
+    margin: 0;
+}
+
+.comanda-header .btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.produtos-vazio {
+    text-align: center;
+    margin-top: 16px;
+}
+
+.status-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+}
+
+.acoes-comanda {
+    display: flex;
+    gap: 4px;
+}
+
+.acoes-comanda .btn-success {
+    background: var(--green);
+    color: white;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+}
+
+.acoes-comanda .btn-success:hover {
+    background: var(--green-hover);
+}
+
+.comanda-total-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.comanda-total-footer h3 {
+    margin: 0;
+}
+
+.produto-preco-modal {
+    color: var(--primary);
+    font-weight: bold;
+    margin-bottom: 16px;
+}
+
+.comanda-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--bg-card);
+}
+
+.comanda-item:hover {
+    border-color: var(--primary);
+    background: var(--bg-hover);
+}
+
+.comanda-item.active {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+.comanda-total {
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.produtos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.produto-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    transition: all 0.2s;
+    text-align: center;
+}
+
+.produto-btn:hover {
+    border-color: var(--primary);
+    background: var(--bg-hover);
+}
+
+.produto-btn-icon {
+    font-size: 20px;
+    margin-bottom: 4px;
+    color: var(--primary);
+}
+
+.produto-btn-nome {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.produto-btn-preco {
+    font-size: 12px;
+    color: var(--text-muted);
+}

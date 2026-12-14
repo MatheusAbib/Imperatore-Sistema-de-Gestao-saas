@@ -14,7 +14,7 @@ async function registrarLote(req, res) {
         const estabelecimento_id = await getEstabelecimentoId(req.usuarioId);
         const usuario_id = req.usuarioId;
 
-        if (!ingrediente_id || !quantidade || !data_validade) {
+        if (!ingrediente_id || !Number.isFinite(Number(quantidade)) || Number(quantidade) <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(data_validade || '')) {
             return res.status(400).json({ mensagem: 'Ingrediente, quantidade e data de validade sao obrigatorios' });
         }
 
@@ -38,7 +38,7 @@ async function registrarLote(req, res) {
         return res.status(201).json({ mensagem: 'Lote registrado com sucesso', id });
     } catch (error) {
         console.error('Erro ao registrar lote:', error);
-        return res.status(500).json({ mensagem: 'Erro interno ao registrar lote', erro: error.message });
+        return res.status(500).json({ mensagem: 'Erro interno ao registrar lote' });
     }
 }
 

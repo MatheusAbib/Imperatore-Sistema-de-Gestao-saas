@@ -1,4 +1,4 @@
-const db = require('../config/database');
+﻿const db = require('../config/database');
 
 class Produto {
     static async criar(produto) {
@@ -12,7 +12,7 @@ class Produto {
 
     static async listarPorEstabelecimento(estabelecimento_id) {
         const [rows] = await db.execute(
-            'SELECT * FROM produtos WHERE estabelecimento_id = ? ORDER BY nome',
+            `SELECT p.*, COALESCE((SELECT SUM(pi.quantidade * i.custo_medio / NULLIF(i.fator_conversao,0)) FROM produto_ingredientes pi JOIN ingredientes i ON i.id = pi.ingrediente_id WHERE pi.produto_id = p.id AND i.estabelecimento_id = p.estabelecimento_id),0) AS custo FROM produtos p WHERE p.estabelecimento_id = ? ORDER BY p.nome`,
             [estabelecimento_id]
         );
         return rows;
@@ -67,3 +67,4 @@ static async calcularCusto(produto_id, estabelecimento_id) {
 }
 
 module.exports = Produto;
+

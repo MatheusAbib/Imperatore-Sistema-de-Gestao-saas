@@ -1,19 +1,24 @@
+import { Skeleton } from '../ui/Skeleton';
+import { produtosService, ingredientesService, lotesService, analiseService } from '../../services/dominios';
+import { formatarDataBR, formatarDecimal } from '../../utils/formatacao';
+import VisualizarRelatorioModal from '../modals/Relatorios/VisualizarRelatorioModal';
+import { Button, Card, PageHeader } from '../ui';
 import React, { useState, useEffect } from 'react';
 import * as XLSX from 'xlsx';
-import jsPDF from 'jspdf';
-import api from '../../services/api';
-import { FiFileText, FiDownload, FiFile, FiPackage, FiBox, FiCalendar, FiEye, FiX, FiChevronDown, FiBarChart2 } from 'react-icons/fi';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { gerarRelatorioPDF, moeda, decimal, dataBR } from '../../utils/relatorioPDF';
+import { useAuth } from '../../context/AuthContext';
+import { FiFileText, FiDownload, FiFile, FiPackage, FiBox, FiCalendar, FiEye, FiChevronDown, FiBarChart2 } from 'react-icons/fi';
+import { toast } from 'react-toastify';
+import '../../assets/css/Relatorios.css';
 
 function Relatorios() {
+    const { usuario } = useAuth();
     const [produtos, setProdutos] = useState([]);
     const [ingredientes, setIngredientes] = useState([]);
     const [lotes, setLotes] = useState([]);
     const [analiseVendas, setAnaliseVendas] = useState(null);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [preview, setPreview] = useState(null);
-    const [formatoCompleto, setFormatoCompleto] = useState('excel');
     const [dropdownAberto, setDropdownAberto] = useState(false);
 
     useEffect(() => {
@@ -24,10 +29,10 @@ function Relatorios() {
         setLoading(true);
         try {
             const [prodRes, ingRes, lotesRes, analiseRes] = await Promise.all([
-                api.get('/produtos'),
-                api.get('/ingredientes'),
-                api.get('/lotes'),
-                api.get('/analise/vendas')
+                produtosService.get('/produtos'),
+                ingredientesService.get('/ingredientes'),
+                lotesService.get('/lotes'),
+                analiseService.get('/analise/vendas')
             ]);
             setProdutos(prodRes.data);
             setIngredientes(ingRes.data);
@@ -41,44 +46,27 @@ function Relatorios() {
         }
     };
 
-    const gerarPDF = (titulo, cabecalho, dados) => {
-        const doc = new jsPDF();
-        const pageWidth = doc.internal.pageSize.getWidth();
-        
-        doc.setFontSize(18);
-        doc.text(titulo, pageWidth / 2, 20, { align: 'center' });
-        
-        doc.setFontSize(10);
-        doc.text(`Gerado em: ${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR')}`, pageWidth / 2, 30, { align: 'center' });
-        doc.text('Imperatore - Sistema de Gestão', pageWidth / 2, 37, { align: 'center' });
-        
-        let y = 50;
-        doc.setFontSize(9);
-        
-        const colWidth = (pageWidth - 28) / cabecalho.length;
-        
-        doc.setFont('helvetica', 'bold');
-        cabecalho.forEach((col, i) => {
-            doc.text(col, 14 + (i * colWidth), y);
-        });
-        
-        doc.line(14, y + 2, pageWidth - 14, y + 2);
-        y += 8;
-        doc.setFont('helvetica', 'normal');
-        
-        dados.forEach(row => {
-            row.forEach((cell, i) => {
-                doc.text(String(cell).substring(0, 30), 14 + (i * colWidth), y);
-            });
-            y += 6;
-            if (y > 270) {
-                doc.addPage();
-                y = 20;
-            }
-        });
-        
-        doc.save(`${titulo.toLowerCase().replace(/ /g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`);
-        toast.success('PDF gerado com sucesso!');
+    const secoesPDF = () => {
+        const vendas = analiseVendas?.resumo;
+        const situacao = l => {
+            const hoje = new Date(); hoje.setHours(0,0,0,0);
+            const d = new Date(String(l.data_validade).slice(0,10)+'T00:00:00');
+            const dias = Math.round((d-hoje)/86400000);
+            return !Number.isFinite(dias) ? 'Não informada' : dias < 0 ? 'Vencido' : dias === 0 ? 'Vence hoje' : dias <= 7 ? 'Vence em breve' : 'Regular';
+        };
+        return {
+            produtos: { titulo: 'Produtos', indicadores: [['Produtos cadastrados', decimal(produtos.length,0)]], colunas: ['Produto','Categoria','Preço de venda','Custo estimado','Margem','Lucro unitário estimado'], linhas: produtos.map(p=>[p.nome,p.categoria,moeda(p.preco_venda),moeda(p.custo),decimal(p.margem,1)+'%',moeda(Number(p.preco_venda)-Number(p.custo))]), nota: 'Custos e margens atuais do catálogo, sem despesas operacionais e tributos.' },
+            ingredientes: { titulo: 'Ingredientes', indicadores: [['Ingredientes cadastrados',decimal(ingredientes.length,0)]], colunas: ['Ingrediente','Unidade de compra','Unidade de uso','Custo de compra','Fator de conversão','Custo por unidade de uso'], linhas: ingredientes.map(i=>[i.nome,i.unidade,i.unidade_uso||i.unidade,moeda(i.custo_medio),decimal(Number(i.fator_conversao)||1,4),moeda(Number(i.custo_medio)/(Number(i.fator_conversao)||1),4)]) },
+            lotes: { titulo: 'Lotes e validade', indicadores: [['Lotes registrados',decimal(lotes.length,0)],['Vencidos',decimal(lotes.filter(l=>situacao(l)==='Vencido').length,0)],['Vencem em até 7 dias',decimal(lotes.filter(l=>['Vence hoje','Vence em breve'].includes(situacao(l))).length,0)]], colunas: ['Ingrediente','Lote','Quantidade','Unidade','Validade','Situação'], linhas: lotes.map(l=>[l.ingrediente_nome,l.lote,decimal(l.quantidade,3),l.unidade,dataBR(l.data_validade),situacao(l)]), nota: 'Posição dos lotes retornados pelo sistema na data de emissão.' },
+            analise: { titulo: 'Análise de vendas', indicadores: vendas ? [['Faturamento',moeda(vendas.faturamento_geral)],['Lucro bruto estimado',moeda(vendas.lucro_geral)],['Margem estimada',decimal(vendas.margem_geral,1)+'%']] : [], colunas: ['Produto','Quantidade','Faturamento','Custo unitário estimado','Lucro bruto estimado','Margem'], linhas: (analiseVendas?.produtos||[]).map(p=>[p.produto_nome,decimal(p.total_vendido,3),moeda(p.faturamento_total),moeda(p.custo),moeda(p.lucro_total),decimal(p.margem,1)+'%']), nota: 'Todo o histórico de comandas finalizadas. Rentabilidade estimada pelos custos atuais dos ingredientes, sem despesas operacionais e tributos.' }
+        };
+    };
+    const emitirPDF = async (titulo, tipos) => {
+        try {
+            const secoes = secoesPDF();
+            await gerarRelatorioPDF({ titulo, usuario, estabelecimento: usuario?.estabelecimento_nome, periodo: tipos.includes('analise') ? 'Vendas: todo o histórico; cadastros: posição atual' : 'Posição atual', secoes: tipos.map(t=>secoes[t]) });
+            toast.success('PDF gerado com sucesso!');
+        } catch (erro) { console.error(erro); toast.error('Não foi possível gerar o PDF.'); }
     };
 
     const exportarAnaliseVendasExcel = () => {
@@ -115,67 +103,7 @@ function Relatorios() {
         toast.success('Excel gerado com sucesso!');
     };
 
-    const exportarAnaliseVendasPDF = () => {
-        if (!analiseVendas || !analiseVendas.produtos || analiseVendas.produtos.length === 0) {
-            toast.warning('Nenhum dado de venda disponível');
-            return;
-        }
-
-        const cabecalho = ['Produto', 'Quantidade', 'Faturamento', 'Lucro', 'Margem'];
-        const dados = analiseVendas.produtos.map(p => [
-            p.produto_nome,
-            parseFloat(p.total_vendido),
-            `R$ ${parseFloat(p.faturamento_total).toFixed(2).replace('.', ',')}`,
-            `R$ ${parseFloat(p.lucro_total).toFixed(2).replace('.', ',')}`,
-            `${parseFloat(p.margem).toFixed(1)}%`
-        ]);
-
-        const doc = new jsPDF();
-        const pageWidth = doc.internal.pageSize.getWidth();
-        let y = 20;
-
-        doc.setFontSize(18);
-        doc.text('Análise de Vendas', pageWidth / 2, y, { align: 'center' });
-        y += 10;
-
-        doc.setFontSize(10);
-        doc.text(`Gerado em: ${new Date().toLocaleDateString('pt-BR')}`, pageWidth / 2, y, { align: 'center' });
-        y += 10;
-
-        if (analiseVendas.resumo) {
-            doc.setFontSize(11);
-            doc.text(`Faturamento Total: R$ ${parseFloat(analiseVendas.resumo.faturamento_geral).toFixed(2).replace('.', ',')}`, 14, y);
-            y += 6;
-            doc.text(`Lucro Total: R$ ${parseFloat(analiseVendas.resumo.lucro_geral).toFixed(2).replace('.', ',')}`, 14, y);
-            y += 6;
-            doc.text(`Margem Geral: ${parseFloat(analiseVendas.resumo.margem_geral).toFixed(1)}%`, 14, y);
-            y += 10;
-        }
-
-        const colWidth = (pageWidth - 28) / cabecalho.length;
-        doc.setFontSize(9);
-        doc.setFont('helvetica', 'bold');
-        cabecalho.forEach((col, i) => {
-            doc.text(col, 14 + (i * colWidth), y);
-        });
-        doc.line(14, y + 2, pageWidth - 14, y + 2);
-        y += 8;
-        doc.setFont('helvetica', 'normal');
-
-        dados.forEach(row => {
-            row.forEach((cell, i) => {
-                doc.text(String(cell).substring(0, 30), 14 + (i * colWidth), y);
-            });
-            y += 6;
-            if (y > 270) {
-                doc.addPage();
-                y = 20;
-            }
-        });
-
-        doc.save(`analise_vendas_${new Date().toISOString().split('T')[0]}.pdf`);
-        toast.success('PDF gerado com sucesso!');
-    };
+    const exportarAnaliseVendasPDF = () => emitirPDF('Análise de vendas', ['analise']);
 
     const exportarProdutosExcel = () => {
         const dados = produtos.map(p => ({
@@ -193,18 +121,7 @@ function Relatorios() {
         toast.success('Excel gerado com sucesso!');
     };
 
-    const exportarProdutosPDF = () => {
-        const cabecalho = ['Produto', 'Categoria', 'Preco', 'Custo', 'Margem', 'Lucro (R$)'];
-        const dados = produtos.map(p => [
-            p.nome,
-            p.categoria || '-',
-            `R$ ${parseFloat(p.preco_venda).toFixed(2).replace('.', ',')}`,
-            `R$ ${parseFloat(p.custo).toFixed(2).replace('.', ',')}`,
-            `${p.margem}%`,
-            `R$ ${(parseFloat(p.preco_venda) - parseFloat(p.custo)).toFixed(2).replace('.', ',')}`
-        ]);
-        gerarPDF('Relatorio de Produtos', cabecalho, dados);
-    };
+    const exportarProdutosPDF = () => emitirPDF('Relatório de produtos', ['produtos']);
 
     const exportarIngredientesExcel = () => {
         const dados = ingredientes.map(i => ({
@@ -222,17 +139,7 @@ function Relatorios() {
         toast.success('Excel gerado com sucesso!');
     };
 
-    const exportarIngredientesPDF = () => {
-        const cabecalho = ['Ingrediente', 'Unid. Compra', 'Unid. Uso', 'Custo Compra', 'Custo Unitario'];
-        const dados = ingredientes.map(i => [
-            i.nome,
-            i.unidade,
-            i.unidade_uso || i.unidade,
-            `R$ ${parseFloat(i.custo_medio).toFixed(2).replace('.', ',')}`,
-            `R$ ${(parseFloat(i.custo_medio) / (parseFloat(i.fator_conversao) || 1)).toFixed(4).replace('.', ',')}`
-        ]);
-        gerarPDF('Relatorio de Ingredientes', cabecalho, dados);
-    };
+    const exportarIngredientesPDF = () => emitirPDF('Relatório de ingredientes', ['ingredientes']);
 
     const exportarLotesExcel = () => {
         const dados = lotes.map(l => {
@@ -247,7 +154,7 @@ function Relatorios() {
                 'Lote': l.lote || '-',
                 'Quantidade': l.quantidade,
                 'Unidade': l.unidade,
-                'Data Validade': new Date(l.data_validade).toLocaleDateString('pt-BR'),
+                'Data Validade': formatarDataBR(l.data_validade),
                 'Dias Restantes': dias,
                 'Status': status
             };
@@ -259,25 +166,7 @@ function Relatorios() {
         toast.success('Excel gerado com sucesso!');
     };
 
-    const exportarLotesPDF = () => {
-        const cabecalho = ['Ingrediente', 'Lote', 'Quantidade', 'Validade', 'Status'];
-        const dados = lotes.map(l => {
-            const dias = Math.ceil((new Date(l.data_validade) - new Date()) / (1000 * 60 * 60 * 24));
-            let status = 'OK';
-            if (dias < 0) status = 'Vencido';
-            else if (dias === 0) status = 'Vence Hoje';
-            else if (dias <= 7) status = 'Vence em breve';
-            
-            return [
-                l.ingrediente_nome,
-                l.lote || '-',
-                `${l.quantidade} ${l.unidade}`,
-                new Date(l.data_validade).toLocaleDateString('pt-BR'),
-                status
-            ];
-        });
-        gerarPDF('Relatorio de Lotes', cabecalho, dados);
-    };
+    const exportarLotesPDF = () => emitirPDF('Relatório de lotes e validade', ['lotes']);
 
     const exportarRelatorioCompletoExcel = () => {
         const dados = {
@@ -301,7 +190,7 @@ function Relatorios() {
                 'Ingrediente': l.ingrediente_nome,
                 'Lote': l.lote || '-',
                 'Quantidade': l.quantidade,
-                'Validade': new Date(l.data_validade).toLocaleDateString('pt-BR')
+                'Validade': formatarDataBR(l.data_validade)
             }))
         };
 
@@ -326,109 +215,7 @@ function Relatorios() {
         toast.success('Relatório completo gerado com sucesso!');
     };
 
-    const exportarRelatorioCompletoPDF = () => {
-        const doc = new jsPDF();
-        const pageWidth = doc.internal.pageSize.getWidth();
-        let y = 20;
-
-        const addSection = (titulo, cabecalho, dados) => {
-            if (!dados || dados.length === 0) return;
-
-            if (y > 250) {
-                doc.addPage();
-                y = 20;
-            }
-
-            doc.setFontSize(16);
-            doc.text(titulo, 14, y);
-            y += 10;
-
-            doc.setFontSize(9);
-            const colWidth = (pageWidth - 28) / cabecalho.length;
-            
-            doc.setFont('helvetica', 'bold');
-            cabecalho.forEach((col, i) => {
-                doc.text(col, 14 + (i * colWidth), y);
-            });
-            
-            doc.line(14, y + 2, pageWidth - 14, y + 2);
-            y += 8;
-            doc.setFont('helvetica', 'normal');
-            
-            dados.forEach(row => {
-                row.forEach((cell, i) => {
-                    doc.text(String(cell).substring(0, 30), 14 + (i * colWidth), y);
-                });
-                y += 6;
-                if (y > 270) {
-                    doc.addPage();
-                    y = 20;
-                }
-            });
-            y += 10;
-        };
-
-        doc.setFontSize(18);
-        doc.text('Relatorio Completo', pageWidth / 2, 20, { align: 'center' });
-        doc.setFontSize(10);
-        doc.text(`Gerado em: ${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR')}`, pageWidth / 2, 30, { align: 'center' });
-        doc.text('Imperatore - Sistema de Gestão', pageWidth / 2, 37, { align: 'center' });
-        y = 50;
-
-        const prodCab = ['Produto', 'Categoria', 'Preco', 'Custo', 'Margem', 'Lucro'];
-        const prodDados = produtos.map(p => [
-            p.nome,
-            p.categoria || '-',
-            `R$ ${parseFloat(p.preco_venda).toFixed(2).replace('.', ',')}`,
-            `R$ ${parseFloat(p.custo).toFixed(2).replace('.', ',')}`,
-            `${p.margem}%`,
-            `R$ ${(parseFloat(p.preco_venda) - parseFloat(p.custo)).toFixed(2).replace('.', ',')}`
-        ]);
-        addSection('Produtos', prodCab, prodDados);
-
-        const ingCab = ['Ingrediente', 'Unid. Compra', 'Unid. Uso', 'Custo', 'Custo Unitario'];
-        const ingDados = ingredientes.map(i => [
-            i.nome,
-            i.unidade,
-            i.unidade_uso || i.unidade,
-            `R$ ${parseFloat(i.custo_medio).toFixed(2).replace('.', ',')}`,
-            `R$ ${(parseFloat(i.custo_medio) / (parseFloat(i.fator_conversao) || 1)).toFixed(4).replace('.', ',')}`
-        ]);
-        addSection('Ingredientes', ingCab, ingDados);
-
-        const lotCab = ['Ingrediente', 'Lote', 'Quantidade', 'Validade'];
-        const lotDados = lotes.map(l => [
-            l.ingrediente_nome,
-            l.lote || '-',
-            `${l.quantidade} ${l.unidade}`,
-            new Date(l.data_validade).toLocaleDateString('pt-BR')
-        ]);
-        addSection('Lotes', lotCab, lotDados);
-
-        if (analiseVendas && analiseVendas.produtos && analiseVendas.produtos.length > 0) {
-            const analiseCab = ['Produto', 'Quantidade', 'Faturamento', 'Lucro', 'Margem'];
-            const analiseDados = analiseVendas.produtos.map(p => [
-                p.produto_nome,
-                parseFloat(p.total_vendido),
-                `R$ ${parseFloat(p.faturamento_total).toFixed(2).replace('.', ',')}`,
-                `R$ ${parseFloat(p.lucro_total).toFixed(2).replace('.', ',')}`,
-                `${parseFloat(p.margem).toFixed(1)}%`
-            ]);
-            addSection('Análise de Vendas', analiseCab, analiseDados);
-        }
-
-        doc.save(`relatorio_completo_${new Date().toISOString().split('T')[0]}.pdf`);
-        toast.success('Relatório completo gerado com sucesso!');
-    };
-
-    const exportarRelatorioCompleto = () => {
-        if (formatoCompleto === 'excel') {
-            exportarRelatorioCompletoExcel();
-        } else {
-            exportarRelatorioCompletoPDF();
-        }
-        setDropdownAberto(false);
-    };
+    const exportarRelatorioCompletoPDF = () => emitirPDF('Relatório gerencial completo', ['produtos', 'ingredientes', 'lotes', 'analise']);
 
     const abrirPreview = (tipo) => {
         setPreview(tipo);
@@ -446,10 +233,10 @@ function Relatorios() {
                 dados: produtos.slice(0, 5).map(p => [
                     p.nome,
                     p.categoria || '-',
-                    `R$ ${parseFloat(p.preco_venda).toFixed(2).replace('.', ',')}`,
-                    `R$ ${parseFloat(p.custo).toFixed(2).replace('.', ',')}`,
+                    `R$ ${formatarDecimal(parseFloat(p.preco_venda))}`,
+                    `R$ ${formatarDecimal(parseFloat(p.custo))}`,
                     `${p.margem}%`,
-                    `R$ ${(parseFloat(p.preco_venda) - parseFloat(p.custo)).toFixed(2).replace('.', ',')}`
+                    `R$ ${formatarDecimal((parseFloat(p.preco_venda) - parseFloat(p.custo)))}`
                 ]),
                 total: produtos.length
             };
@@ -462,7 +249,7 @@ function Relatorios() {
                     i.nome,
                     i.unidade,
                     i.unidade_uso || i.unidade,
-                    `R$ ${parseFloat(i.custo_medio).toFixed(2).replace('.', ',')}`,
+                    `R$ ${formatarDecimal(parseFloat(i.custo_medio))}`,
                     `R$ ${(parseFloat(i.custo_medio) / (parseFloat(i.fator_conversao) || 1)).toFixed(4).replace('.', ',')}`
                 ]),
                 total: ingredientes.length
@@ -476,7 +263,7 @@ function Relatorios() {
                     l.ingrediente_nome,
                     l.lote || '-',
                     `${l.quantidade} ${l.unidade}`,
-                    new Date(l.data_validade).toLocaleDateString('pt-BR')
+                    formatarDataBR(l.data_validade)
                 ]),
                 total: lotes.length
             };
@@ -496,8 +283,8 @@ function Relatorios() {
                 dados: analiseVendas.produtos.slice(0, 5).map(p => [
                     p.produto_nome,
                     parseFloat(p.total_vendido),
-                    `R$ ${parseFloat(p.faturamento_total).toFixed(2).replace('.', ',')}`,
-                    `R$ ${parseFloat(p.lucro_total).toFixed(2).replace('.', ',')}`,
+                    `R$ ${formatarDecimal(parseFloat(p.faturamento_total))}`,
+                    `R$ ${formatarDecimal(parseFloat(p.lucro_total))}`,
                     `${parseFloat(p.margem).toFixed(1)}%`
                 ]),
                 total: analiseVendas.produtos.length
@@ -508,244 +295,59 @@ function Relatorios() {
 
     const previewData = getDadosPreview();
 
+    useEffect(() => {
+        if (!dropdownAberto) return;
+        const fechar = e => {
+            if (e.key === 'Escape' || (e.type === 'pointerdown' && !e.target.closest('.rel-export'))) setDropdownAberto(false);
+        };
+        document.addEventListener('pointerdown', fechar);
+        document.addEventListener('keydown', fechar);
+        return () => {
+            document.removeEventListener('pointerdown', fechar);
+            document.removeEventListener('keydown', fechar);
+        };
+    }, [dropdownAberto]);
+
+    const relatorios = [
+        { id: 'analise', titulo: 'Análise de vendas', Icon: FiBarChart2, cor: 'vendas', descricao: 'Faturamento, custos, margens e desempenho dos produtos.', total: analiseVendas?.produtos?.length || 0, unidade: 'Produtos com venda', excel: exportarAnaliseVendasExcel, pdf: exportarAnaliseVendasPDF },
+        { id: 'produtos', titulo: 'Produtos', Icon: FiPackage, cor: 'produtos', descricao: 'Produtos cadastrados, preços e informações comerciais.', total: produtos.length, unidade: 'Registros', excel: exportarProdutosExcel, pdf: exportarProdutosPDF },
+        { id: 'ingredientes', titulo: 'Ingredientes', Icon: FiBox, cor: 'ingredientes', descricao: 'Ingredientes, unidades de medida e custos cadastrados.', total: ingredientes.length, unidade: 'Registros', excel: exportarIngredientesExcel, pdf: exportarIngredientesPDF },
+        { id: 'lotes', titulo: 'Lotes e validade', Icon: FiCalendar, cor: 'lotes', descricao: 'Controle dos lotes, quantidades e datas de validade.', total: lotes.length, unidade: 'Registros', excel: exportarLotesExcel, pdf: exportarLotesPDF }
+    ];
+
     return (
-        <>
-            <ToastContainer position="top-right" autoClose={3000} theme="dark" />
-
-            <div className="page-header">
-                <div>
-                    <h1>Relatórios</h1>
-                    <p className="text-muted">Exporte dados do sistema em diferentes formatos</p>
+        <div className="rel-page">
+            <PageHeader><div><h1>Relatórios</h1><p className="text-muted">Consulte e exporte os dados do seu estabelecimento.</p></div></PageHeader>
+            <Card className="card rel-completo">
+                <span className="rel-symbol rel-produtos"><FiDownload /></span>
+                <div className="rel-completo-text"><h2>Relatório completo</h2><p>Reúna todos os relatórios em um único arquivo.</p></div>
+                <div className="rel-export">
+                    <Button type="button" className="btn btn-primary" disabled={loading} aria-expanded={dropdownAberto} onClick={() => setDropdownAberto(!dropdownAberto)}><FiDownload /> Exportar <FiChevronDown /></Button>
+                    {dropdownAberto && <div className="rel-menu">
+                        <Button className="btn rel-excel" onClick={() => { setDropdownAberto(false); exportarRelatorioCompletoExcel(); }}><FiFile /> Excel</Button>
+                        <Button className="btn rel-pdf" onClick={() => { setDropdownAberto(false); exportarRelatorioCompletoPDF(); }}><FiFileText /> PDF</Button>
+                    </div>}
                 </div>
+            </Card>
+            <h2 className="rel-section-title">Relatórios disponíveis</h2>
+            <div className="rel-grid">
+                {relatorios.map(({ id, titulo, Icon, cor, descricao, total, unidade, excel, pdf }) => (
+                    <Card key={id} className="card rel-card">
+                        <div className="rel-content">
+                            <div className="rel-heading"><span className={`rel-symbol rel-${cor}`}><Icon /></span><h3>{titulo}</h3></div>
+                            <p>{descricao}</p>
+                            <div className="rel-count"><strong>{loading ? <Skeleton width={55} height={27}/> : total}</strong><span>{unidade}</span></div>
+                        </div>
+                        <div className="rel-actions">
+                            <Button className="btn btn-secondary rel-excel" disabled={loading || !total} onClick={excel}><FiFile /> Excel</Button>
+                            <Button className="btn btn-secondary rel-pdf" disabled={loading || !total} onClick={pdf}><FiFileText /> PDF</Button>
+                            <Button className="btn btn-primary" disabled={loading} onClick={() => abrirPreview(id)}><FiEye /> Prévia</Button>
+                        </div>
+                    </Card>
+                ))}
             </div>
-
-
-<div className="card">
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-        <FiBarChart2 size={22} color="#6b8c4a" />
-        <h3 style={{ margin: 0 }}>Análise de Vendas</h3>
-        <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--text-muted)' }}>
-            {analiseVendas?.produtos?.length || 0} produtos com venda
-        </span>
-    </div>
-    {loading ? (
-        <div className="skeleton-container">
-            <div className="skeleton-card" style={{ height: 40, minHeight: 40 }}></div>
+            {preview && previewData && <VisualizarRelatorioModal fecharPreview={fecharPreview} previewData={previewData} />}
         </div>
-    ) : (
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <button className="btn" onClick={exportarAnaliseVendasExcel} style={{ backgroundColor: '#6b8c4a', color: 'white' }}>
-                <FiFile size={16} /> Excel
-            </button>
-            <button className="btn" onClick={exportarAnaliseVendasPDF} style={{ backgroundColor: '#6b8c4a', color: 'white' }}>
-                <FiFileText size={16} /> PDF
-            </button>
-            <button className="btn" onClick={() => abrirPreview('analise')} style={{ backgroundColor: '#6b8c4a', color: 'white' }}>
-                <FiEye size={16} /> Prévia
-            </button>
-        </div>
-    )}
-</div>
-
-<div className="card">
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-        <FiPackage size={22} color="#b85a3a" />
-        <h3 style={{ margin: 0 }}>Produtos</h3>
-        <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--text-muted)' }}>
-            {produtos.length} registros
-        </span>
-    </div>
-    {loading ? (
-        <div className="skeleton-container">
-            <div className="skeleton-card" style={{ height: 40, minHeight: 40 }}></div>
-        </div>
-    ) : (
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <button className="btn" onClick={exportarProdutosExcel} style={{ backgroundColor: '#b85a3a', color: 'white' }}>
-                <FiFile size={16} /> Excel
-            </button>
-            <button className="btn" onClick={exportarProdutosPDF} style={{ backgroundColor: '#b85a3a', color: 'white' }}>
-                <FiFileText size={16} /> PDF
-            </button>
-            <button className="btn" onClick={() => abrirPreview('produtos')} style={{ backgroundColor: '#b85a3a', color: 'white' }}>
-                <FiEye size={16} /> Prévia
-            </button>
-        </div>
-    )}
-</div>
-
-<div className="card">
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-        <FiBox size={22} color="#5a7a8c" />
-        <h3 style={{ margin: 0 }}>Ingredientes</h3>
-        <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--text-muted)' }}>
-            {ingredientes.length} registros
-        </span>
-    </div>
-    {loading ? (
-        <div className="skeleton-container">
-            <div className="skeleton-card" style={{ height: 40, minHeight: 40 }}></div>
-        </div>
-    ) : (
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <button className="btn" onClick={exportarIngredientesExcel} style={{ backgroundColor: '#5a7a8c', color: 'white' }}>
-                <FiFile size={16} /> Excel
-            </button>
-            <button className="btn" onClick={exportarIngredientesPDF} style={{ backgroundColor: '#5a7a8c', color: 'white' }}>
-                <FiFileText size={16} /> PDF
-            </button>
-            <button className="btn" onClick={() => abrirPreview('ingredientes')} style={{ backgroundColor: '#5a7a8c', color: 'white' }}>
-                <FiEye size={16} /> Prévia
-            </button>
-        </div>
-    )}
-</div>
-
-<div className="card">
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-        <FiCalendar size={22} color="#c4884a" />
-        <h3 style={{ margin: 0 }}>Lotes / Validade</h3>
-        <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--text-muted)' }}>
-            {lotes.length} registros
-        </span>
-    </div>
-    {loading ? (
-        <div className="skeleton-container">
-            <div className="skeleton-card" style={{ height: 40, minHeight: 40 }}></div>
-        </div>
-    ) : (
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <button className="btn" onClick={exportarLotesExcel} style={{ backgroundColor: '#c4884a', color: 'white' }}>
-                <FiFile size={16} /> Excel
-            </button>
-            <button className="btn" onClick={exportarLotesPDF} style={{ backgroundColor: '#c4884a', color: 'white' }}>
-                <FiFileText size={16} /> PDF
-            </button>
-            <button className="btn" onClick={() => abrirPreview('lotes')} style={{ backgroundColor: '#c4884a', color: 'white' }}>
-                <FiEye size={16} /> Prévia
-            </button>
-        </div>
-    )}
-</div>
-
-<div className="card" style={{ backgroundColor: 'var(--bg-hover)', border: '2px dashed var(--primary)' }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
-        <FiDownload size={24} color="var(--primary)" />
-        <div style={{ flex: 1 }}>
-            <h3 style={{ margin: 0, fontSize: 16 }}>Relatório Completo</h3>
-            <p className="text-muted" style={{ fontSize: 13, margin: 0 }}>
-                Exporta todos os dados em um único arquivo (Produtos, Ingredientes, Lotes e Análise de Vendas)
-            </p>
-        </div>
-        <div style={{ position: 'relative' }}>
-            <button 
-                className="btn" 
-                onClick={() => setDropdownAberto(!dropdownAberto)}
-                style={{ backgroundColor: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', gap: 8 }}
-            >
-                <FiDownload size={16} /> 
-                {formatoCompleto === 'excel' ? 'Excel' : 'PDF'}
-                <FiChevronDown size={14} />
-            </button>
-            {dropdownAberto && (
-                <div style={{
-                    position: 'absolute',
-                    top: '100%',
-                    right: 0,
-                    marginTop: 4,
-                    backgroundColor: 'var(--bg-card)',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: 8,
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-                    zIndex: 100,
-                    minWidth: 120,
-                    overflow: 'hidden'
-                }}>
-                    <button
-                        className="btn"
-                        onClick={() => {
-                            setFormatoCompleto('excel');
-                            setDropdownAberto(false);
-                            exportarRelatorioCompletoExcel();
-                        }}
-                        style={{
-                            display: 'block',
-                            width: '100%',
-                            textAlign: 'left',
-                            padding: '8px 16px',
-                            borderRadius: 0,
-                            backgroundColor: 'transparent',
-                            color: 'var(--text-primary)'
-                        }}
-                    >
-                        <FiFile size={14} style={{ marginRight: 8 }} /> Excel
-                    </button>
-                    <button
-                        className="btn"
-                        onClick={() => {
-                            setFormatoCompleto('pdf');
-                            setDropdownAberto(false);
-                            exportarRelatorioCompletoPDF();
-                        }}
-                        style={{
-                            display: 'block',
-                            width: '100%',
-                            textAlign: 'left',
-                            padding: '8px 16px',
-                            borderRadius: 0,
-                            backgroundColor: 'transparent',
-                            color: 'var(--text-primary)'
-                        }}
-                    >
-                        <FiFileText size={14} style={{ marginRight: 8 }} /> PDF
-                    </button>
-                </div>
-            )}
-        </div>
-    </div>
-</div>
-
-            {preview && previewData && (
-                <div className="modal-overlay" onClick={fecharPreview}>
-                    <div className="modal modal-large" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <h3>Prévia - {previewData.titulo}</h3>
-                            <button className="modal-close" onClick={fecharPreview}>
-                                <FiX size={20} />
-                            </button>
-                        </div>
-                        <div className="modal-body">
-                            <p className="text-muted" style={{ marginBottom: 12 }}>
-                                Mostrando os 5 primeiros registros de {previewData.total}
-                            </p>
-                            <div className="table-responsive">
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            {previewData.cabecalho.map(col => (
-                                                <th key={col}>{col}</th>
-                                            ))}
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {previewData.dados.map((row, idx) => (
-                                            <tr key={idx}>
-                                                {row.map((cell, i) => (
-                                                    <td key={i}>{cell}</td>
-                                                ))}
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                        <div className="modal-footer">
-                            <button className="btn btn-secondary" onClick={fecharPreview}>Fechar</button>
-                        </div>
-                    </div>
-                </div>
-            )}
-        </>
     );
 }
 

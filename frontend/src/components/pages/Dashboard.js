@@ -1,19 +1,21 @@
+import FiltrosVendas, { inicial, parametros } from '../ui/FiltrosVendas';
+import { analiseService } from '../../services/dominios';
+import { SkeletonCard, SkeletonTable } from '../ui/Skeleton';
+import { produtosService, lotesService } from '../../services/dominios';
+import { Card, StatCard } from '../ui';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { 
     PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, 
     CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
-import api from '../../services/api';
 import { 
-    FiPackage, FiTrendingUp, FiTrendingDown, FiAlertCircle, 
-    FiCheckCircle, FiClock, FiCalendar, FiDollarSign, FiBarChart2,
-    FiChevronLeft, FiChevronRight, FiInfo, FiHome, FiUsers, FiServer,
-    FiBox, FiHelpCircle
+    FiPackage, FiTrendingUp, FiAlertCircle, 
+    FiCheckCircle, FiClock, FiCalendar, FiBarChart2,
+    FiHelpCircle
 } from 'react-icons/fi';
 import Produtos from './Produtos';
-import Ingredientes from './Ingredientes';
-import Lotes from './Lotes';
+import Estoque from './Estoque';
 import Relatorios from './Relatorios';
 import Usuarios from './Usuarios';
 import Atendente from './Atendente';
@@ -23,6 +25,7 @@ import Configuracoes from './Configuracoes';
 import Header from '../layout/Header';
 import Estabelecimentos from './Estabelecimentos';
 import Admin from './Admin';
+import Monitoramento from './Monitoramento';
 import UsuariosAdmin from './UsuariosAdmin';
 import Sobre from './Sobre';
 import Logs from './Logs';
@@ -30,11 +33,14 @@ import AnaliseVendas from './AnaliseVendas';
 import ComandasFinalizadas from './ComandasFinalizadas';
 
 function Dashboard() {
+    const [filtros,setFiltros] = useState({...inicial});
+    const [vendas,setVendas] = useState(null);
+    const [buscandoVendas,setBuscandoVendas] = useState(true);
     const [produtos, setProdutos] = useState([]);
-    const [ingredientes, setIngredientes] = useState([]);
-    const [lotes, setLotes] = useState([]);
     const [loading, setLoading] = useState(true);
     const [pagina, setPagina] = useState('dashboard');
+    const [destinoProduto, setDestinoProduto] = useState(null);
+    const navegarProduto = id => { setDestinoProduto(id); setPagina('produtos'); };
     const { usuario } = useAuth();
     const [resumoValidade, setResumoValidade] = useState({
         vencidos: 0,
@@ -42,11 +48,7 @@ function Dashboard() {
         venceAte7Dias: 0,
         bons: 0
     });
-    const [paginaProdutos, setPaginaProdutos] = useState(1);
-    const [paginaIngredientes, setPaginaIngredientes] = useState(1);
-    const [paginaLotes, setPaginaLotes] = useState(1);
     const [tooltipAtivo, setTooltipAtivo] = useState(null);
-    const itensPorPagina = 6;
 
     const isAdmin = usuario?.perfil === 'admin';
     const isDono = usuario?.perfil === 'dono';
@@ -63,7 +65,7 @@ function Dashboard() {
         } else if (usuario?.perfil === 'cozinha') {
             setPagina('cozinha');
         }
-    }, [usuario]);
+    }, [usuario, isAdmin, isDonoOuGerente]);
 
     useEffect(() => {
         const handleReload = () => {
@@ -76,17 +78,22 @@ function Dashboard() {
         return () => window.removeEventListener('reloadData', handleReload);
     }, [isDonoOuGerente]);
 
+    useEffect(()=>{
+        if(!isDonoOuGerente || pagina!=='dashboard') return;
+        let ativo=true; const params=parametros(filtros);
+        if(!params){setVendas(null);setBuscandoVendas(false);return;}
+        const carregar=async()=>{setBuscandoVendas(true);try{const r=await analiseService.get('/analise/vendas',{params});if(ativo)setVendas(r.data);}catch(e){if(ativo)setVendas(null);}finally{if(ativo)setBuscandoVendas(false);}};
+        carregar();window.addEventListener('reloadData',carregar);return()=>{ativo=false;window.removeEventListener('reloadData',carregar);};
+    },[filtros,isDonoOuGerente,pagina]);
+
     const carregarDados = async () => {
         setLoading(true);
         try {
-            const [prodRes, ingRes, lotesRes] = await Promise.all([
-                api.get('/produtos'),
-                api.get('/ingredientes'),
-                api.get('/lotes')
+            const [prodRes, lotesRes] = await Promise.all([
+                produtosService.get('/produtos'),
+                lotesService.get('/lotes')
             ]);
             setProdutos(prodRes.data);
-            setIngredientes(ingRes.data);
-            setLotes(lotesRes.data);
 
             const lotes = lotesRes.data || [];
             const hoje = new Date();
@@ -155,7 +162,7 @@ function Dashboard() {
     const totalProdutos = produtos.length;
 
     const StatusCard = ({ icon: Icon, title, value, color, subtitle, tooltip }) => (
-        <div className="card status-card" style={{ position: 'relative' }}>
+        <StatCard className="card status-card" style={{ position: 'relative' }}>
             {tooltip && (
                 <div style={{ position: 'absolute', top: 8, right: 8, zIndex: 10 }}>
                     <TooltipInfo id={`tooltip-${title.replace(/\s/g, '')}`} texto={tooltip} />
@@ -169,7 +176,7 @@ function Dashboard() {
                 <span className="status-card-title">{title}</span>
                 {subtitle && <span className="status-card-subtitle">{subtitle}</span>}
             </div>
-        </div>
+        </StatCard>
     );
 
     const TooltipInfo = ({ id, texto }) => (
@@ -215,11 +222,12 @@ function Dashboard() {
 
     return (
         <div className="container">
-            <Header setPagina={setPagina} paginaAtual={pagina} />
+            <Header setPagina={id => { setDestinoProduto(null); setPagina(id); }} paginaAtual={pagina} />
 
             {isAdmin && (
                 <>
                     {pagina === 'admin' && <Admin />}
+                    {pagina === 'monitoramento' && <Monitoramento />}
                     {pagina === 'estabelecimentos' && <Estabelecimentos />}
                     {pagina === 'usuarios' && <UsuariosAdmin />}
                     {pagina === 'configuracoes' && <Configuracoes />}
@@ -232,25 +240,29 @@ function Dashboard() {
                 <>
                     {pagina === 'dashboard' && (
                         <>
+                            <h2 className="fv-secao">Desempenho comercial</h2>
+                            <FiltrosVendas valor={filtros} setValor={setFiltros}/>
+                            {buscandoVendas?<><div className="status-grid">{[1,2,3,4].map(n=><SkeletonCard key={n}/>)}</div><SkeletonCard kind="chart"/></>:vendas?<><div className="status-grid">{[['Faturamento',vendas.resumo.faturamento_geral],['Lucro bruto estimado',vendas.resumo.lucro_geral],['Ticket médio',vendas.resumo.ticket],['Comandas finalizadas',vendas.resumo.comandas]].map(([titulo,valor],i)=><StatusCard key={titulo} icon={i===3?FiCheckCircle:FiTrendingUp} title={titulo} value={i===3?valor:Number(valor).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})} color={i===1?'#6b8c4a':'#b85a3a'}/>)}</div><p className="fv-nota">Lucro estimado pelos custos atuais dos ingredientes. Não inclui despesas ou impostos.</p><div className="charts-grid"><Card className="card"><h3>Evolução do faturamento</h3>{vendas.evolucao?.length?<ResponsiveContainer width="100%" height={250}><BarChart data={vendas.evolucao}><CartesianGrid strokeDasharray="3 3"/><XAxis dataKey="dia" tick={{fontSize:10}}/><YAxis/><Tooltip/><Bar dataKey="faturamento" fill="#b85a3a"/></BarChart></ResponsiveContainer>:<p className="fv-nota">Nenhuma venda no período.</p>}</Card><Card className="card fv-ranking"><h3>Produtos mais vendidos</h3><p className="fv-ranking-subtitle">Quantidade vendida no período selecionado</p>{vendas.produtos.length ? <div className="fv-ranking-list">{[...vendas.produtos].sort((a,b)=>Number(b.total_vendido)-Number(a.total_vendido)).slice(0,5).map((p,i)=><div className="fv-ranking-row" key={p.produto_id}><span className="fv-ranking-position">{String(i+1).padStart(2,'0')}</span><div className="fv-ranking-content"><div className="fv-ranking-label"><strong>{p.produto_nome}</strong><span>{Number(p.total_vendido).toLocaleString('pt-BR')} un.</span></div><div className="fv-ranking-track" aria-hidden="true"><div className="fv-ranking-bar" style={{width:`${Math.max(0,Number(p.total_vendido))/Math.max(1,...vendas.produtos.map(item=>Number(item.total_vendido)||0))*100}%`}}/></div></div></div>)}</div>:<p className="fv-nota">Nenhuma venda no período.</p>}</Card></div><h2 className="fv-secao">Operação e catálogo atuais</h2><p className="fv-nota">{vendas.resumo.abertas} comandas abertas. Os indicadores abaixo não dependem do período.</p></>:<Card className="card"><p>{parametros(filtros)?'Não foi possível consultar as vendas.':'Selecione um intervalo válido.'}</p></Card>}
+
                             {loading ? (
                                 <div className="skeleton-container">
                                     <div className="skeleton-grid status-grid">
-                                        <div className="skeleton-card"></div>
-                                        <div className="skeleton-card"></div>
-                                        <div className="skeleton-card"></div>
-                                        <div className="skeleton-card"></div>
+                                        <SkeletonCard/>
+                                        <SkeletonCard/>
+                                        <SkeletonCard/>
+                                        <SkeletonCard/>
                                     </div>
                                     <div className="skeleton-grid charts-grid">
-                                        <div className="skeleton-card skeleton-chart"></div>
-                                        <div className="skeleton-card skeleton-chart"></div>
+                                        <SkeletonCard kind="chart"/>
+                                        <SkeletonCard kind="chart"/>
                                     </div>
                                     <div className="skeleton-grid validity-grid">
-                                        <div className="skeleton-card"></div>
-                                        <div className="skeleton-card"></div>
-                                        <div className="skeleton-card"></div>
-                                        <div className="skeleton-card"></div>
+                                        <SkeletonCard/>
+                                        <SkeletonCard/>
+                                        <SkeletonCard/>
+                                        <SkeletonCard/>
                                     </div>
-                                    <div className="skeleton-table"></div>
+                                    <SkeletonTable/>
                                 </div>
                             ) : (
                                 <>
@@ -292,7 +304,7 @@ function Dashboard() {
                                     </div>
 
                                     <div className="charts-grid">
-                                        <div className="card">
+                                        <Card className="card">
                                             <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                 <FiBarChart2 size={18} />
                                                 Distribuição de Margens
@@ -320,9 +332,9 @@ function Dashboard() {
                                                     <Tooltip />
                                                 </PieChart>
                                             </ResponsiveContainer>
-                                        </div>
+                                        </Card>
 
-                                        <div className="card">
+                                        <Card className="card">
                                             <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                 <FiTrendingUp size={18} />
                                                 Top 10 Margens
@@ -353,43 +365,42 @@ function Dashboard() {
                                                     </Bar>
                                                 </BarChart>
                                             </ResponsiveContainer>
-                                        </div>
+                                        </Card>
                                     </div>
 
                                     <div className="validity-grid">
-                                        <div className="card card-danger">
+                                        <Card className="card card-danger">
                                             <FiAlertCircle size={24} style={{ marginBottom: 8 }} />
                                             <h3>Vencidos</h3>
                                             <p className="stats-number">{resumoValidade.vencidos || 0}</p>
                                             <small>Produtos vencidos</small>
-                                        </div>
-                                        <div className="card card-warning">
+                                        </Card>
+                                        <Card className="card card-warning">
                                             <FiClock size={24} style={{ marginBottom: 8 }} />
                                             <h3>Vence Hoje</h3>
                                             <p className="stats-number">{resumoValidade.venceHoje || 0}</p>
                                             <small>Vencem hoje</small>
-                                        </div>
-                                        <div className="card card-orange">
+                                        </Card>
+                                        <Card className="card card-orange">
                                             <FiCalendar size={24} style={{ marginBottom: 8 }} />
                                             <h3>7 Dias</h3>
                                             <p className="stats-number">{resumoValidade.venceAte7Dias || 0}</p>
                                             <small>Vencem em até 7 dias</small>
-                                        </div>
-                                        <div className="card card-success">
+                                        </Card>
+                                        <Card className="card card-success">
                                             <FiCheckCircle size={24} style={{ marginBottom: 8 }} />
                                             <h3>Bons</h3>
                                             <p className="stats-number">{resumoValidade.bons || 0}</p>
                                             <small>Dentro da validade</small>
-                                        </div>
+                                        </Card>
                                     </div>
                                 </>
                             )}
                         </>
                     )}
                     {pagina === 'analise' && <AnaliseVendas />}
-                    {pagina === 'produtos' && <Produtos />}
-                    {pagina === 'ingredientes' && <Ingredientes />}
-                    {pagina === 'lotes' && <Lotes />}
+                    {pagina === 'produtos' && <Produtos produtoInicial={destinoProduto} />}
+                    {pagina === 'estoque' && <Estoque onProduto={navegarProduto} />}
                     {pagina === 'relatorios' && <Relatorios />}
                     {pagina === 'cardapio' && <Cardapio />}
                     {pagina === 'configuracoes' && <Configuracoes />}

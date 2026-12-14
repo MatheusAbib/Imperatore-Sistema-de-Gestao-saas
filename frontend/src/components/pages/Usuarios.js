@@ -1,15 +1,25 @@
+import DetalhesRegistroModal from '../modals/DetalhesRegistroModal';
+import '../../assets/css/DetalhesRegistros.css';
+import { SkeletonTable, SkeletonFilters } from '../ui/Skeleton';
+import { PERFIS_COM_CORES } from '../../constants/perfis';
+import { authService } from '../../services/dominios';
+import FormularioUsuarioModal from '../modals/Usuarios/FormularioUsuarioModal';
+import EditarUsuarioAdminModal from '../modals/UsuariosAdmin/EditarUsuarioAdminModal';
+import ExcluirUsuarioModal from '../modals/Usuarios/ExcluirUsuarioModal';
+import { Button, Card, DataTable, IconButton, PageHeader, SearchBox } from '../ui';
 import React, { useState, useEffect } from 'react';
-import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
-import { FiPlus, FiEdit2, FiTrash2, FiUsers, FiUser, FiSearch, FiX, FiAlertCircle } from 'react-icons/fi';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { FiEye, FiPlus, FiUsers, FiUser, FiSearch, FiX, FiAlertCircle } from 'react-icons/fi';
+import { toast } from 'react-toastify';
 
 function Usuarios() {
     const { usuario } = useAuth();
+    const [selecionado, setSelecionado] = useState(null);
     const [usuarios, setUsuarios] = useState([]);
     const [loading, setLoading] = useState(false);
     const [modalEdicao, setModalEdicao] = useState(false);
+    const [usuarioEditando, setUsuarioEditando] = useState(null);
+    const [alterarSenha, setAlterarSenha] = useState(false);
     const [nome, setNome] = useState('');
     const [email, setEmail] = useState('');
     const [senha, setSenha] = useState('');
@@ -17,12 +27,8 @@ function Usuarios() {
     const [modalConfirmacao, setModalConfirmacao] = useState(null);
     const [busca, setBusca] = useState('');
 
-    const perfis = [
-        { valor: 'atendente', label: 'Atendente', cor: '#6c757d' },
-        { valor: 'cozinha', label: 'Cozinha', cor: '#fd7e14' },
-        { valor: 'gerente', label: 'Gerente', cor: '#007bff' },
-        { valor: 'dono', label: 'Dono', cor: '#28a745' }
-    ];
+    const perfis = PERFIS_COM_CORES;
+    const perfisFuncionarios = perfis.filter(p => p.valor !== 'dono');
 
     useEffect(() => {
         if (usuario?.perfil === 'dono' || usuario?.perfil === 'gerente') {
@@ -33,7 +39,7 @@ function Usuarios() {
     const carregarUsuarios = async () => {
         setLoading(true);
         try {
-            const response = await api.get('/auth/usuarios');
+            const response = await authService.get('/auth/usuarios');
             setUsuarios(response.data);
         } catch (error) {
             console.error('Erro ao carregar usuarios', error);
@@ -52,7 +58,7 @@ function Usuarios() {
 
         setLoading(true);
         try {
-            await api.post('/auth/funcionarios', { nome, email, senha, perfil });
+            await authService.post('/auth/funcionarios', { nome, email, senha, perfil });
             setNome('');
             setEmail('');
             setSenha('');
@@ -69,6 +75,8 @@ function Usuarios() {
     };
 
     const abrirModal = () => {
+        setUsuarioEditando(null);
+        setAlterarSenha(false);
         setNome('');
         setEmail('');
         setSenha('');
@@ -77,6 +85,8 @@ function Usuarios() {
     };
 
     const fecharModal = () => {
+        setUsuarioEditando(null);
+        setAlterarSenha(false);
         setModalEdicao(false);
         setNome('');
         setEmail('');
@@ -84,14 +94,34 @@ function Usuarios() {
         setPerfil('atendente');
     };
 
-    const handleMudarPerfil = async (id, novoPerfil) => {
+    const handleEditar = (user) => {
+        setUsuarioEditando(user);
+        setNome(user.nome);
+        setEmail(user.email);
+        setPerfil(user.perfil);
+        setSenha('');
+        setAlterarSenha(false);
+    };
+
+    const handleSubmitEdicao = async (e) => {
+        e.preventDefault();
+        if (!nome.trim() || !email.trim() || (alterarSenha && senha.length < 6)) {
+            toast.warning('Preencha os dados corretamente. A senha deve ter pelo menos 6 caracteres.');
+            return;
+        }
+        setLoading(true);
         try {
-            await api.put(`/auth/usuarios/${id}/perfil`, { perfil: novoPerfil });
-            carregarUsuarios();
-            toast.success('Perfil atualizado!');
+            const dados = { nome: nome.trim(), email: email.trim(), perfil };
+            if (alterarSenha) dados.senha = senha;
+            await authService.put(`/auth/usuarios/${usuarioEditando.id}`, dados);
+            setSelecionado(v=>v && v.id === usuarioEditando.id ? {...v,nome:dados.nome,email:dados.email,perfil:dados.perfil} : v);
+            fecharModal();
+            toast.success('Usuário atualizado com sucesso');
+            await carregarUsuarios();
         } catch (error) {
-            console.error('Erro ao mudar perfil', error);
-            toast.error('Erro ao mudar perfil');
+            toast.error(error.response?.data?.mensagem || 'Erro ao atualizar usuário');
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -103,8 +133,9 @@ function Usuarios() {
     const confirmarExclusao = async () => {
         if (!modalConfirmacao) return;
         try {
-            await api.delete(`/auth/usuarios/${modalConfirmacao.id}`);
+            await authService.delete(`/auth/usuarios/${modalConfirmacao.id}`);
             carregarUsuarios();
+            setSelecionado(null);
             toast.success('Usuário excluído com sucesso');
         } catch (error) {
             console.error('Erro ao excluir usuario', error);
@@ -131,11 +162,11 @@ function Usuarios() {
 
     if (usuario?.perfil !== 'dono' && usuario?.perfil !== 'gerente') {
         return (
-            <div className="card" style={{ textAlign: 'center', padding: 60 }}>
+            <Card className="card" style={{ textAlign: 'center', padding: 60 }}>
                 <FiAlertCircle size={48} color="var(--red)" />
                 <h2>Acesso Negado</h2>
                 <p className="text-muted">Apenas dono ou gerente podem gerenciar usuários.</p>
-            </div>
+            </Card>
         );
     }
 
@@ -143,22 +174,21 @@ function Usuarios() {
 
     return (
         <>
-            <ToastContainer position="top-right" autoClose={3000} theme="dark" />
 
-            <div className="page-header">
+            <PageHeader className="page-header">
                 <div>
                     <h1>Usuários</h1>
                     <p className="text-muted">Gerencie os usuários do estabelecimento</p>
                 </div>
                 {podeCriar && (
-                    <button className="btn btn-primary" onClick={abrirModal}>
+                    <Button className="btn btn-primary" onClick={abrirModal}>
                         <FiPlus size={18} style={{ marginRight: 6 }} />
                         Novo Usuário
-                    </button>
+                    </Button>
                 )}
-            </div>
+            </PageHeader>
 
-            <div className="card">
+            <Card className="card">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                     <FiUsers size={18} color="var(--primary)" />
                     <h3 style={{ margin: 0 }}>Lista de Usuários</h3>
@@ -169,12 +199,12 @@ function Usuarios() {
                 
                 {loading ? (
                     <div className="skeleton-container">
-                        <div className="skeleton-card" style={{ height: 50, minHeight: 50 }}></div>
-                        <div className="skeleton-table"></div>
+                        <SkeletonFilters/>
+                        <SkeletonTable/>
                     </div>
                 ) : (
                     <>
-                        <div className="search-box">
+                        <SearchBox className="search-box">
                             <FiSearch size={20} className="search-icon" />
                             <input
                                 type="text"
@@ -187,8 +217,8 @@ function Usuarios() {
                                     <FiX size={18} />
                                 </button>
                             )}
-                        </div>
-                        <div className="table-responsive">
+                        </SearchBox>
+                        <DataTable className="table-responsive">
                             <table>
                                 <thead>
                                     <tr>
@@ -200,7 +230,7 @@ function Usuarios() {
                                 </thead>
                                 <tbody>
                                     {usuariosFiltrados.map((user) => (
-                                        <tr key={user.id}>
+                                        <tr key={user.id} className="imp-detail-row" onClick={() => setSelecionado(user)}>
                                             <td>
                                                 <div className="produto-info">
                                                     <span className="produto-icon"><FiUser size={18} /></span>
@@ -221,35 +251,7 @@ function Usuarios() {
                                                 </span>
                                             </td>
                                             <td>
-                                                <div className="acoes">
-                                                    <select 
-                                                        value={user.perfil}
-                                                        onChange={(e) => handleMudarPerfil(user.id, e.target.value)}
-                                                        className="perfil-select"
-                                                        disabled={!podeCriar}
-                                                        style={{
-                                                            padding: '4px 8px',
-                                                            borderRadius: 4,
-                                                            border: '1px solid var(--border-color)',
-                                                            fontSize: 12,
-                                                            background: 'var(--bg-card)',
-                                                            cursor: podeCriar ? 'pointer' : 'default'
-                                                        }}
-                                                    >
-                                                        {perfis.map(p => (
-                                                            <option key={p.valor} value={p.valor}>{p.label}</option>
-                                                        ))}
-                                                    </select>
-                                                    {podeCriar && (
-                                                        <button 
-                                                            className="btn-icon btn-delete" 
-                                                            onClick={() => handleDelete(user.id)}
-                                                            title="Excluir"
-                                                        >
-                                                            <FiTrash2 size={16} />
-                                                        </button>
-                                                    )}
-                                                </div>
+                                                <div className="acoes"><IconButton className="btn-icon imp-detail-eye" title="Ver detalhes" onClick={event => { event.stopPropagation(); setSelecionado(user); }}><FiEye size={18}/></IconButton></div>
                                             </td>
                                         </tr>
                                     ))}
@@ -264,84 +266,26 @@ function Usuarios() {
                                     )}
                                 </tbody>
                             </table>
-                        </div>
+                        </DataTable>
                     </>
                 )}
-            </div>
+            </Card>
 
             {modalEdicao && (
-                <div className="modal-overlay" onClick={fecharModal}>
-                    <div className="modal" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <h3>Novo Usuário</h3>
-                            <button className="modal-close" onClick={fecharModal}>
-                                <FiX size={20} />
-                            </button>
-                        </div>
-                        <div className="modal-body">
-                            <form onSubmit={handleSubmit}>
-                                <div className="form-group">
-                                    <label>Nome</label>
-                                    <input type="text" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Digite o nome completo" required />
-                                </div>
-                                <div className="form-group">
-                                    <label>Email</label>
-                                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Digite o e-mail" required />
-                                </div>
-                                <div className="form-group">
-                                    <label>Senha</label>
-                                    <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Digite a senha" required />
-                                </div>
-                                <div className="form-group">
-                                    <label>Perfil</label>
-                                    <select value={perfil} onChange={(e) => setPerfil(e.target.value)}>
-                                        {perfis.map(p => (
-                                            <option key={p.valor} value={p.valor}>{p.label}</option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div style={{ display: 'flex', gap: 10 }}>
-                                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                                        {loading ? 'Cadastrando...' : 'Cadastrar'}
-                                    </button>
-                                    <button type="button" className="btn btn-secondary" onClick={fecharModal}>
-                                        Cancelar
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
+                <FormularioUsuarioModal email={email} fecharModal={fecharModal} handleSubmit={handleSubmit} loading={loading} nome={nome} perfil={perfil} perfis={perfisFuncionarios} senha={senha} setEmail={setEmail} setNome={setNome} setPerfil={setPerfil} setSenha={setSenha} />
             )}
 
-            {modalConfirmacao && (
-                <div className="modal-overlay">
-                    <div className="modal">
-                        <div className="modal-header">
-                            <h3>Confirmar Exclusão</h3>
-                            <button className="modal-close" onClick={() => setModalConfirmacao(null)}>
-                                <FiX size={20} />
-                            </button>
-                        </div>
-                        <div className="modal-body">
-                            <FiAlertCircle size={32} className="modal-icon-warning" />
-                            <p>Tem certeza que deseja excluir o usuário</p>
-                            <p><strong>"{modalConfirmacao.nome}"</strong>?</p>
-                            <p className="text-muted" style={{ fontSize: 12 }}>Esta ação não pode ser desfeita.</p>
-                        </div>
-                        <div className="modal-footer">
-                            <button className="btn btn-secondary" onClick={() => setModalConfirmacao(null)}>
-                                Cancelar
-                            </button>
-                            <button className="btn btn-danger" onClick={confirmarExclusao}>
-                                <FiTrash2 size={16} />
-                                Excluir
-                            </button>
-                        </div>
-                    </div>
-                </div>
+            {selecionado && <DetalhesRegistroModal titulo="Detalhes do usuário" nome={selecionado.nome} campos={[['Nome',selecionado.nome],['E-mail',selecionado.email],['Perfil',perfis.find(p=>p.valor===selecionado.perfil)?.label || selecionado.perfil],['Cadastro',selecionado.created_at ? new Date(selecionado.created_at).toLocaleDateString('pt-BR') : 'Não informado']]} onClose={()=>setSelecionado(null)} onEditar={podeCriar && perfisFuncionarios.some(p => p.valor === selecionado.perfil) && selecionado.id !== usuario.id ? ()=>handleEditar(selecionado) : undefined} onExcluir={podeCriar && perfisFuncionarios.some(p => p.valor === selecionado.perfil) && selecionado.id !== usuario.id ? ()=>handleDelete(selecionado.id) : undefined} />}
+            {usuarioEditando && (
+                <EditarUsuarioAdminModal alterarSenha={alterarSenha} email={email} handleSubmitEdicao={handleSubmitEdicao} loading={loading} nome={nome} perfil={perfil} perfis={perfisFuncionarios} senha={senha} setAlterarSenha={setAlterarSenha} setEmail={setEmail} setModalEdicao={fecharModal} setNome={setNome} setPerfil={setPerfil} setSenha={setSenha} />
             )}
-        </>
+
+            
+            
+        {modalConfirmacao && (
+                <ExcluirUsuarioModal confirmarExclusao={confirmarExclusao} modalConfirmacao={modalConfirmacao} setModalConfirmacao={setModalConfirmacao} />
+            )}
+</>
     );
 }
 

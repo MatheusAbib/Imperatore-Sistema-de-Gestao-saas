@@ -1,10 +1,18 @@
+import DetalhesIngredienteModal from '../modals/Ingredientes/DetalhesIngredienteModal';
+import '../../assets/css/DetalhesRegistros.css';
+import { SkeletonTable, SkeletonFilters } from '../ui/Skeleton';
+import { ingredientesService } from '../../services/dominios';
+import { diasValidade } from '../../utils/estoque';
+import { formatarDecimal } from '../../utils/formatacao';
+import FormularioIngredienteModal from '../modals/Ingredientes/FormularioIngredienteModal';
+import ExcluirIngredienteModal from '../modals/Ingredientes/ExcluirIngredienteModal';
+import { Button, Card, DataTable, IconButton, SearchBox } from '../ui';
 import React, { useState, useEffect } from 'react';
-import api from '../../services/api';
-import { FiPlus, FiEdit2, FiTrash2, FiPackage, FiSearch, FiX, FiAlertCircle } from 'react-icons/fi';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { FiEye, FiPlus, FiPackage, FiSearch, FiX } from 'react-icons/fi';
+import { toast } from 'react-toastify';
 
-function Ingredientes() {
+function Ingredientes({ lotes = [], onLote, onProduto }) {
+    const [selecionado, setSelecionado] = useState(null);
     const [ingredientes, setIngredientes] = useState([]);
     const [nome, setNome] = useState('');
     const [unidade, setUnidade] = useState('un');
@@ -44,7 +52,7 @@ useEffect(() => {
     const carregarIngredientes = async () => {
         setLoading(true);
         try {
-            const response = await api.get('/ingredientes');
+            const response = await ingredientesService.get('/ingredientes');
             setIngredientes(response.data);
         } catch (error) {
             console.error('Erro ao carregar ingredientes', error);
@@ -77,10 +85,11 @@ useEffect(() => {
             };
 
             if (editandoId) {
-                await api.put(`/ingredientes/${editandoId}`, dados);
+                await ingredientesService.put(`/ingredientes/${editandoId}`, dados);
+                setSelecionado(v=>v && v.id === editandoId ? {...v,...dados} : v);
                 toast.success('Ingrediente atualizado com sucesso');
             } else {
-                await api.post('/ingredientes', dados);
+                await ingredientesService.post('/ingredientes', dados);
                 toast.success('Ingrediente criado com sucesso');
             }
             setNome('');
@@ -90,7 +99,8 @@ useEffect(() => {
             setUnidadeUso('');
             setEditandoId(null);
             setModalEdicao(false);
-            carregarIngredientes();
+            await carregarIngredientes();
+            window.dispatchEvent(new Event("reloadData"));
         } catch (error) {
             console.error('Erro ao salvar', error);
             toast.error('Erro ao salvar ingrediente');
@@ -136,9 +146,11 @@ useEffect(() => {
     const confirmarExclusao = async () => {
         if (!modalConfirmacao) return;
         try {
-            await api.delete(`/ingredientes/${modalConfirmacao.id}`);
+            await ingredientesService.delete(`/ingredientes/${modalConfirmacao.id}`);
             carregarIngredientes();
+            setSelecionado(null);
             toast.success('Ingrediente excluído com sucesso');
+            window.dispatchEvent(new Event("reloadData"));
         } catch (error) {
             console.error('Erro ao deletar', error);
             toast.error('Erro ao excluir ingrediente');
@@ -154,36 +166,23 @@ useEffect(() => {
     const getCustoUso = (ingrediente) => {
         const custo = parseFloat(ingrediente.custo_medio) || 0;
         const fator = parseFloat(ingrediente.fator_conversao) || 1;
-        return (custo / fator).toFixed(2).replace('.', ',');
+        return formatarDecimal((custo / fator));
     };
 
     return (
         <>
-            <ToastContainer position="top-right" autoClose={3000} theme="dark" />
 
-            <div className="page-header">
-                <div>
-                    <h1>Ingredientes</h1>
-                    <p className="text-muted">Gerencie os ingredientes do seu estoque</p>
-                </div>
-                <button 
-                    className="btn btn-primary" 
-                    onClick={() => abrirModalEdicao()}
-                >
-                    <FiPlus size={18} style={{ marginRight: 6 }} />
-                    Novo Ingrediente
-                </button>
-            </div>
+            <div className="est-toolbar"><div><h2>Ingredientes cadastrados</h2><p>Unidades, custos e saldo por ingrediente.</p></div><Button className="btn btn-primary" onClick={() => abrirModalEdicao()}><FiPlus /> Novo ingrediente</Button></div>
 
-<div className="card">
+<Card className="card">
     {loading ? (
         <div className="skeleton-container">
-            <div className="skeleton-card" style={{ height: 50, minHeight: 50 }}></div>
-            <div className="skeleton-table"></div>
+            <SkeletonFilters/>
+            <SkeletonTable/>
         </div>
     ) : (
         <>
-            <div className="search-box">
+            <SearchBox className="search-box">
                 <FiSearch size={20} className="search-icon" />
                 <input
                     type="text"
@@ -196,49 +195,42 @@ useEffect(() => {
                         <FiX size={18} />
                     </button>
                 )}
-            </div>
-            <div className="table-responsive">
+            </SearchBox>
+            <DataTable className="table-responsive">
                 <table>
                     <thead>
                         <tr>
                             <th>Ingrediente</th>
                             <th>Unidade</th>
-                            <th>Custo de Compra</th>
+                            <th>Saldo registrado</th><th>Dentro da validade</th><th>Custo de Compra</th>
                             <th>Custo Unitário</th>
                             <th className="text-center">Ações</th>
                         </tr>
                     </thead>
                     <tbody>
                         {ingredientesFiltrados.map((ing) => (
-                            <tr key={ing.id}>
+                            <tr key={ing.id} className="imp-detail-row" onClick={() => setSelecionado(ing)}>
                                 <td>
                                     <div className="produto-info">
                                         <span className="produto-icon"><FiPackage size={18} /></span>
                                         {ing.nome}
                                     </div>
                                 </td>
-                                <td>{ing.unidade}</td>
-                                <td>R$ {parseFloat(ing.custo_medio).toFixed(2)}</td>
+                                <td>{ing.unidade}</td><td>{formatarDecimal(lotes.filter(l => String(l.ingrediente_id) === String(ing.id)).reduce((total, l) => total + (Number(l.quantidade) || 0), 0))} {ing.unidade}</td>
+                                <td>{formatarDecimal(lotes.filter(l => String(l.ingrediente_id) === String(ing.id) && diasValidade(l.data_validade) !== null && diasValidade(l.data_validade) >= 0).reduce((total,l) => total + (Number(l.quantidade) || 0),0))} {ing.unidade}</td><td>R$ {parseFloat(ing.custo_medio).toFixed(2)}</td>
                                 <td>
                                     <span style={{ fontWeight: 'bold'}}>
                                         R$ {getCustoUso(ing)} / {ing.unidade_uso || ing.unidade}
                                     </span>
                                 </td>
                                 <td>
-                                    <div className="acoes">
-                                        <button className="btn-icon btn-edit" onClick={() => abrirModalEdicao(ing)} title="Editar">
-                                            <FiEdit2 size={16} />
-                                        </button>
-                                        <button className="btn-icon btn-delete" onClick={() => handleDelete(ing.id)} title="Excluir">
-                                            <FiTrash2 size={16} />
-                                        </button>
-                                    </div>
+                                    <div className="acoes"><IconButton className="btn-icon imp-detail-eye" title="Ver detalhes" onClick={event => { event.stopPropagation(); setSelecionado(ing); }}><FiEye size={18}/></IconButton></div>
                                 </td>
                             </tr>
                         ))}
                         {ingredientesFiltrados.length === 0 && (
                             <tr>
-                                <td colSpan="5" className="text-center text-muted">
+                                <td colSpan="7" className="text-center text-muted">
                                     <FiPackage size={32} />
                                     <p>Nenhum ingrediente encontrado</p>
                                     <span>Cadastre seu primeiro ingrediente</span>
@@ -247,114 +239,20 @@ useEffect(() => {
                         )}
                     </tbody>
                 </table>
-            </div>
+            </DataTable>
         </>
     )}
-</div>
+</Card>
+            {selecionado && <DetalhesIngredienteModal onLote={onLote} onProduto={onProduto} ingrediente={selecionado} onClose={()=>setSelecionado(null)} onEditar={()=>abrirModalEdicao(selecionado)} onExcluir={()=>handleDelete(selecionado.id)}/>}
             {modalEdicao && (
-                <div className="modal-overlay" onClick={fecharModalEdicao}>
-                    <div className="modal" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <h3>{editandoId ? 'Editar Ingrediente' : 'Novo Ingrediente'}</h3>
-                            <button className="modal-close" onClick={fecharModalEdicao}>
-                                <FiX size={20} />
-                            </button>
-                        </div>
-                        <div className="modal-body">
-                            <form onSubmit={handleSubmit}>
-                                <div className="form-group">
-                                    <label>Nome</label>
-                                    <input type="text" value={nome} onChange={(e) => setNome(e.target.value)} required placeholder="Ex: Pão Francês"/>
-                                </div>
-                                <div className="form-group">
-                                    <label>Unidade (como você compra)</label>
-                                    <select value={unidade} onChange={(e) => setUnidade(e.target.value)} required>
-                                        {unidades.map(u => (
-                                            <option key={u.valor} value={u.valor}>{u.label}</option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="form-group">
-                                    <label>Custo da compra (R$)</label>
-                                    <input type="number" step="0.01" value={custoMedio} onChange={(e) => setCustoMedio(e.target.value)} placeholder="Ex: 30.00" />
-                                </div>
-                                <div className="form-group" style={{ border: '1px solid var(--border-color)', borderRadius: 8, padding: 16, backgroundColor: 'var(--bg-hover)' }}>
-                                    <label style={{ fontWeight: 'bold', color: 'var(--primary)' }}>
-                                        Conversão para uso na receita
-                                    </label>
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 8 }}>
-                                        <div>
-                                            <label style={{ fontSize: 13 }}>1 {unidade} equivale a</label>
-                                            <input 
-                                                type="number" 
-                                                step="0.01" 
-                                                value={fatorConversao} 
-                                                onChange={(e) => setFatorConversao(e.target.value)} 
-                                                placeholder="Ex: 5"
-                                                required
-                                            />
-                                        </div>
-                                        <div>
-                                            <label style={{ fontSize: 13 }}>Unidade de uso</label>
-                                            <select 
-                                                value={unidadeUso} 
-                                                onChange={(e) => setUnidadeUso(e.target.value)}
-                                                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border-color)' }}
-                                            >
-                                                {unidades.map(u => (
-                                                    <option key={u.valor} value={u.valor}>{u.label}</option>
-                                                ))}
-                                            </select>
-                                            <small style={{ color: 'var(--text-muted)' }}>Como você usa na receita</small>
-                                        </div>
-                                    </div>
-                                    {custoMedio && fatorConversao && parseFloat(fatorConversao) > 0 && (
-                                        <div style={{ marginTop: 12, color: 'var(--green)', fontWeight: 'bold' }}>
-                                            Custo por unidade de uso: R$ {(parseFloat(custoMedio) / parseFloat(fatorConversao)).toFixed(2).replace('.', ',')}
-                                        </div>
-                                    )}
-                                    {custoMedio && fatorConversao && parseFloat(fatorConversao) <= 0 && (
-                                        <div style={{ marginTop: 12, color: 'var(--red)' }}>
-                                            Fator de conversão deve ser maior que 0
-                                        </div>
-                                    )}
-                                </div>
-                                <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
-                                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                                        {loading ? 'Salvando...' : (editandoId ? 'Atualizar' : 'Cadastrar')}
-                                    </button>
-                                    <button type="button" className="btn btn-secondary" onClick={fecharModalEdicao}>
-                                        Cancelar
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
+                <FormularioIngredienteModal custoMedio={custoMedio} editandoId={editandoId} fatorConversao={fatorConversao} fecharModalEdicao={fecharModalEdicao} handleSubmit={handleSubmit} loading={loading} nome={nome} setCustoMedio={setCustoMedio} setFatorConversao={setFatorConversao} setNome={setNome} setUnidade={setUnidade} setUnidadeUso={setUnidadeUso} unidade={unidade} unidadeUso={unidadeUso} unidades={unidades} />
             )}
 
-            {modalConfirmacao && (
-                <div className="modal-overlay">
-                    <div className="modal">
-                        <div className="modal-header">
-                            <h3>Confirmar Exclusão</h3>
-                            <button className="modal-close" onClick={() => setModalConfirmacao(null)}>
-                                <FiX size={20} />
-                            </button>
-                        </div>
-                        <div className="modal-body">
-                            <FiAlertCircle size={32} className="modal-icon-warning" />
-                            <p>Tem certeza que deseja excluir o ingrediente <strong>"{modalConfirmacao.nome}"</strong>?</p>
-                            <p className="text-muted">Esta ação não pode ser desfeita.</p>
-                        </div>
-                        <div className="modal-footer">
-                            <button className="btn btn-secondary" onClick={() => setModalConfirmacao(null)}>Cancelar</button>
-                            <button className="btn btn-danger" onClick={confirmarExclusao}><FiTrash2 size={16} /> Excluir</button>
-                        </div>
-                    </div>
-                </div>
+            
+        {modalConfirmacao && (
+                <ExcluirIngredienteModal confirmarExclusao={confirmarExclusao} modalConfirmacao={modalConfirmacao} setModalConfirmacao={setModalConfirmacao} />
             )}
-        </>
+</>
     );
 }
 

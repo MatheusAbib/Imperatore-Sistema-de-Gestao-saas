@@ -1,0 +1,164 @@
+
+
+
+.lotes-container {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 20px;
+    align-items: start;
+    overflow: hidden;
+}
+
+.lotes-container .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+}
+
+.lotes-container .table-responsive table {
+    width: 100%;
+    min-width: 500px;
+}
+
+.lotes-ingredientes-list {
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.lotes-ingredientes-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.lotes-ingredientes-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.lotes-ingredientes-list::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+
+.lotes-ingrediente-item {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    background: var(--bg-card);
+    transition: all 0.2s;
+    word-break: break-word;
+}
+
+.lotes-ingrediente-item:last-child {
+    margin-bottom: 0;
+}
+
+.lotes-ingrediente-item:hover {
+    border-color: var(--primary);
+    background: var(--bg-hover);
+}
+
+.lotes-ingrediente-item.selected {
+    border: 2px solid var(--primary);
+    background: var(--bg-hover);
+}
+
+.lotes-ingrediente-item:hover {
+    border-color: var(--primary);
+    background: var(--bg-hover);
+}
+
+.lotes-ingrediente-item.selected {
+    border: 2px solid var(--primary);
+    background: var(--bg-hover);
+}
+
+.lotes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.lotes-header h3 {
+    margin: 0;
+}
+
+.btn-novo-lote {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    font-size: 13px;
+}
+
+.lotes-todos-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.lotes-filtros {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.lotes-filtro-select {
+    flex: 1;
+    max-width: 300px;
+}
+
+.lotes-filtro-select select {
+    width: 100%;
+}
+
+.lotes-count {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.paginacao-lotes {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.paginacao-lotes span {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.paginacao-lotes .btn {
+    padding: 6px 12px;
+}
+
+.quantidade-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.quantidade-wrapper input {
+    flex: 1;
+}
+
+.unidade-badge {
+    min-width: 60px;
+    font-weight: bold;
+    padding: 8px 12px;
+    background: var(--bg-hover);
+    border-radius: 6px;
+    text-align: center;
+}
+
+.lote-botoes {
+    display: flex;
+    gap: 10px;
+}

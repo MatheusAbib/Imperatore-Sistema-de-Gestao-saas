@@ -1,49 +1,45 @@
+import FiltrosVendas, { inicial, parametros } from '../ui/FiltrosVendas';
+import { SkeletonCard, SkeletonTable } from '../ui/Skeleton';
+import { analiseService, produtosService } from '../../services/dominios';
+import { formatarDecimal } from '../../utils/formatacao';
+import { Button, Card, DataTable, PageHeader, Pagination, StatCard } from '../ui';
 import React, { useState, useEffect } from 'react';
-import api from '../../services/api';
 import { 
-    FiPackage, FiDollarSign, FiTrendingUp, FiTrendingDown,
-    FiBarChart2, FiInfo, FiPieChart, FiChevronLeft, FiChevronRight,
-    FiHelpCircle, FiCheckCircle, FiAlertCircle, FiXCircle
+    FiPackage, FiDollarSign, FiTrendingUp, FiBarChart2, FiInfo, FiPieChart, FiChevronLeft, FiChevronRight,
+    FiHelpCircle, FiAlertCircle, FiXCircle
 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
 function AnaliseVendas() {
     const [dados, setDados] = useState(null);
-    const [todosProdutos, setTodosProdutos] = useState([]);
+    const [filtros,setFiltros] = useState({...inicial});
+    const [catalogo, setTodosProdutos] = useState([]);
     const [loading, setLoading] = useState(true);
     const [tooltipAtivo, setTooltipAtivo] = useState(null);
     const [paginaSemVenda, setPaginaSemVenda] = useState(1);
     const itensPorPagina = 10;
+    const todosProdutos = catalogo.filter(p=>(!filtros.categoria||p.categoria===filtros.categoria)&&(!filtros.produto||String(p.id)===filtros.produto));
 
-useEffect(() => {
-    carregarDados();
-    carregarTodosProdutos();
-
-    const handleReload = () => {
-        carregarDados();
-        carregarTodosProdutos();
-    };
-
-    window.addEventListener('reloadData', handleReload);
-    return () => window.removeEventListener('reloadData', handleReload);
-}, []);
-
-    const carregarDados = async () => {
-        try {
-            const response = await api.get('/analise/vendas');
-            setDados(response.data);
-        } catch (error) {
-            console.error('Erro ao carregar análise', error);
-            toast.error('Erro ao carregar dados');
-        } finally {
-            setLoading(false);
-        }
-    };
+    useEffect(() => { carregarTodosProdutos(); }, []);
+    useEffect(() => {
+        let ativo = true;
+        const params = parametros(filtros);
+        setPaginaSemVenda(1);
+        if (!params) { setDados(null); setLoading(false); return; }
+        const carregar = async () => {
+            setLoading(true);
+            try { const response = await analiseService.get('/analise/vendas',{params}); if(ativo) setDados(response.data); }
+            catch(error) { if(ativo) {setDados(null);toast.error('Erro ao carregar dados');} }
+            finally {if(ativo)setLoading(false);}
+        };
+        carregar(); window.addEventListener('reloadData',carregar);
+        return ()=>{ativo=false;window.removeEventListener('reloadData',carregar);};
+    },[filtros]);
 
     const carregarTodosProdutos = async () => {
         try {
-            const response = await api.get('/produtos');
+            const response = await produtosService.get('/produtos');
             setTodosProdutos(response.data);
         } catch (error) {
             console.error('Erro ao carregar produtos', error);
@@ -94,39 +90,49 @@ useEffect(() => {
     if (loading) {
         return (
             <div className="skeleton-container">
-                <div className="page-header">
+                <PageHeader className="page-header">
                     <div>
-                        <h1>Analise de Vendas</h1>
-                        <p className="text-muted">Veja quais produtos sao mais vendidos e lucrativos</p>
+                        <h1>Análise de Vendas</h1>
+                        <p className="text-muted">Veja quais produtos são mais vendidos e lucrativos</p>
                     </div>
-                </div>
+                </PageHeader>
+                <FiltrosVendas valor={filtros} setValor={setFiltros} produtos={catalogo}/>
                 <div className="skeleton-grid status-grid">
-                    <div className="skeleton-card"></div>
-                    <div className="skeleton-card"></div>
-                    <div className="skeleton-card"></div>
-                    <div className="skeleton-card"></div>
+                    <SkeletonCard/>
+                    <SkeletonCard/>
+                    <SkeletonCard/>
+                    <SkeletonCard/>
                 </div>
                 <div className="skeleton-grid charts-grid">
-                    <div className="skeleton-card skeleton-chart"></div>
-                    <div className="skeleton-card skeleton-chart"></div>
+                    <SkeletonCard kind="chart"/>
+                    <SkeletonCard kind="chart"/>
                 </div>
-                <div className="skeleton-card skeleton-chart"></div>
-                <div className="skeleton-table"></div>
+                <SkeletonCard kind="chart"/>
+                <SkeletonTable/>
             </div>
         );
     }
 
     if (!dados) {
         return (
-            <div className="card" style={{ textAlign: 'center', padding: 60 }}>
+            <div className="page-content"><FiltrosVendas valor={filtros} setValor={setFiltros} produtos={catalogo}/><Card className="card" style={{ textAlign: 'center', padding: 60 }}>
                 <FiPackage size={48} color="var(--text-muted)" />
-                <h3>Nenhum dado de venda encontrado</h3>
-                <p className="text-muted">Ainda nao ha pedidos registrados para analise.</p>
-            </div>
+                <h3>{parametros(filtros) ? "Análise indisponível" : "Selecione um intervalo válido"}</h3>
+                <p className="text-muted">Não foi possível carregar a análise de vendas.</p>
+            </Card></div>
         );
     }
 
     const { produtos, resumo } = dados;
+    const temVendas = produtos.length > 0;
+    const temFaturamento = Number(resumo.faturamento_geral) > 0;
+    const GraficoVazio = ({ altura }) => (
+        <div role="status" style={{ minHeight: altura, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, textAlign: 'center', color: 'var(--text-muted)' }}>
+            <FiBarChart2 size={32} />
+            <strong>Nenhum dado disponível</strong>
+            <span>Os dados serão exibidos após o registro de vendas finalizadas.</span>
+        </div>
+    );
 
     const cores = ['#b85a3a', '#b88b4a', '#6b8c4a', '#5a7a8c', '#d4a84a', '#8a6b8c', '#c4884a', '#b0a89c'];
 
@@ -181,42 +187,47 @@ useEffect(() => {
         margem: p.margem,
         vendido: parseFloat(p.total_vendido),
         faturamento: parseFloat(p.faturamento_total)
-    }));
+    })).sort((a, b) => b.lucro - a.lucro);
+
+    const dadosFaturamento = [...dadosVendidos].filter(p => p.faturamento > 0).sort((a, b) => b.faturamento - a.faturamento);
 
     const Paginacao = ({ pagina, setPagina, totalPaginas }) => {
         if (totalPaginas <= 1) return null;
         return (
-            <div className="pagination">
-                <button
+            <Pagination className="pagination">
+                <Button
                     className="btn btn-secondary"
                     onClick={() => setPagina(p => Math.max(1, p - 1))}
                     disabled={pagina <= 1}
                 >
                     <FiChevronLeft size={16} />
-                </button>
+                </Button>
                 <span>Página {pagina} de {totalPaginas}</span>
-                <button
+                <Button
                     className="btn btn-secondary"
                     onClick={() => setPagina(p => Math.min(totalPaginas, p + 1))}
                     disabled={pagina >= totalPaginas}
                 >
                     <FiChevronRight size={16} />
-                </button>
-            </div>
+                </Button>
+            </Pagination>
         );
     };
 
     return (
         <div className="page-content">
-            <div className="page-header">
+            <PageHeader className="page-header">
                 <div>
-                    <h1>Analise de Vendas</h1>
-                    <p className="text-muted">Veja quais produtos sao mais vendidos e lucrativos</p>
+                    <h1>Análise de Vendas</h1>
+                    <p className="text-muted">Veja quais produtos são mais vendidos e lucrativos</p>
                 </div>
-            </div>
+            </PageHeader>
+                <FiltrosVendas valor={filtros} setValor={setFiltros} produtos={catalogo}/>
 
+            <p className="fv-nota">Vendas por data de fechamento. Custos e lucro bruto estimados pelos ingredientes atuais, sem despesas ou impostos.</p>
+            <div className="charts-grid">{[['Evolução de vendas',dados.evolucao||[],'dia'],['Vendas por categoria',dados.categorias||[],'nome']].map(([titulo,lista,chave])=><Card key={titulo} className="card"><h3>{titulo}</h3>{lista.length?<ResponsiveContainer width="100%" height={260}><BarChart data={lista}><CartesianGrid strokeDasharray="3 3"/><XAxis dataKey={chave} tick={{fontSize:10}}/><YAxis/><Tooltip formatter={v=>`R$ ${formatarDecimal(v)}`}/><Bar dataKey="faturamento" name="Faturamento" fill="#b85a3a"/>{chave==='dia'&&<Bar dataKey="custo" name="Custo estimado" fill="#b88b4a"/>}</BarChart></ResponsiveContainer>:<GraficoVazio altura={260}/>}</Card>)}</div>
             <div className="status-grid" style={{ marginBottom: 20 }}>
-                <div className="card status-card" style={{ position: 'relative' }}>
+                <StatCard className="card status-card" style={{ position: 'relative' }}>
                     <div style={{ position: 'absolute', top: 8, right: 8, zIndex: 10 }}>
                         <TooltipInfo id="fat" texto="Soma de todo o dinheiro que entrou com as vendas de todos os produtos." />
                     </div>
@@ -224,25 +235,25 @@ useEffect(() => {
                         <FiDollarSign size={24} />
                     </div>
                     <div className="status-card-content">
-                        <span className="status-card-value">R$ {resumo.faturamento_geral.toFixed(2).replace('.', ',')}</span>
+                        <span className="status-card-value">R$ {formatarDecimal(resumo.faturamento_geral)}</span>
                         <span className="status-card-title">Faturamento Total</span>
                     </div>
-                </div>
+                </StatCard>
 
-                <div className="card status-card" style={{ position: 'relative' }}>
+                <StatCard className="card status-card" style={{ position: 'relative' }}>
                     <div style={{ position: 'absolute', top: 8, right: 8, zIndex: 10 }}>
-                        <TooltipInfo id="luc" texto="'Lucro Total = Faturamento Total - Custo Total' de todos os produtos vendidos. Mostra quanto realmente sobrou para o negocio depois de pagar todos os custos." />
+                        <TooltipInfo id="luc" texto="'Lucro Total = Faturamento Total - Custo Total' de todos os produtos vendidos. Estimativa baseada nos custos atuais dos ingredientes, sem despesas operacionais ou impostos." />
                     </div>
                     <div className="status-card-icon" style={{ backgroundColor: '#6b8c4a22', color: '#6b8c4a' }}>
                         <FiTrendingUp size={24} />
                     </div>
                     <div className="status-card-content">
-                        <span className="status-card-value">R$ {resumo.lucro_geral.toFixed(2).replace('.', ',')}</span>
-                        <span className="status-card-title">Lucro Total</span>
+                        <span className="status-card-value">R$ {formatarDecimal(resumo.lucro_geral)}</span>
+                        <span className="status-card-title">Lucro bruto estimado</span>
                     </div>
-                </div>
+                </StatCard>
 
-                <div className="card status-card" style={{ position: 'relative' }}>
+                <StatCard className="card status-card" style={{ position: 'relative' }}>
                     <div style={{ position: 'absolute', top: 8, right: 8, zIndex: 10 }}>
                         <TooltipInfo id="margem" texto="Porcentagem de lucro sobre o faturamento total. Quanto maior, mais saudavel e o negocio. Ideal: acima de 50%." />
                     </div>
@@ -250,29 +261,29 @@ useEffect(() => {
                         <FiBarChart2 size={24} />
                     </div>
                     <div className="status-card-content">
-                        <span className="status-card-value">{resumo.margem_geral.toFixed(1)}%</span>
-                        <span className="status-card-title">Margem Geral</span>
-                        <span className="status-card-subtitle">{resumo.margem_geral >= 50 ? 'Saudavel' : resumo.margem_geral >= 30 ? 'Atencao' : 'Critica'}</span>
+                        <span className="status-card-value">{temFaturamento ? `${resumo.margem_geral.toFixed(1)}%` : '—'}</span>
+                        <span className="status-card-title">Margem estimada</span>
+                        <span className="status-card-subtitle">{!temFaturamento ? 'Sem faturamento' : resumo.margem_geral >= 50 ? 'Saudável' : resumo.margem_geral >= 30 ? 'Atenção' : 'Crítica'}</span>
                     </div>
-                </div>
+                </StatCard>
 
-                <div className="card status-card" style={{ position: 'relative' }}>
+                <StatCard className="card status-card" style={{ position: 'relative' }}>
                     <div style={{ position: 'absolute', top: 8, right: 8, zIndex: 10 }}>
-                        <TooltipInfo id="prod" texto="Quantos produtos diferentes tiveram pelo menos uma venda registrada no periodo." />
+                        <TooltipInfo id="prod" texto="Total de produtos cadastrados e quantidade com vendas finalizadas." />
                     </div>
                     <div className="status-card-icon" style={{ backgroundColor: '#5a7a8c22', color: '#5a7a8c' }}>
                         <FiPackage size={24} />
                     </div>
                     <div className="status-card-content">
-                        <span className="status-card-value">{resumo.total_produtos}</span>
+                        <span className="status-card-value">{todosProdutos.length}</span>
                         <span className="status-card-title">Total Produtos</span>
-                        <span className="status-card-subtitle">{resumo.produtos_com_venda || resumo.total_produtos} com venda</span>
+                        <span className="status-card-subtitle">{produtos.length} com venda</span>
                     </div>
-                </div>
+                </StatCard>
             </div>
 
             {produtosAlerta.length > 0 && (
-                <div className="card alerta-margem">
+                <Card className="card alerta-margem">
                     <div className="alerta-margem-header">
                         <div className="alerta-margem-titulo">
                             <FiAlertCircle size={20} color="#b85a4a" />
@@ -303,7 +314,7 @@ useEffect(() => {
                                     <span>Preço: R$ {p.preco.toFixed(2)}</span>
                                     <span>Custo: R$ {p.custo.toFixed(2)}</span>
                                     <span style={{ color: '#b85a4a', fontWeight: 'bold' }}>
-                                        Lucro: R$ {(parseFloat(p.preco) - parseFloat(p.custo)).toFixed(2).replace('.', ',')}
+                                        Lucro: R$ {formatarDecimal((parseFloat(p.preco) - parseFloat(p.custo)))}
                                     </span>
                                 </div>
                             </div>
@@ -318,17 +329,17 @@ useEffect(() => {
                         <FiInfo size={14} color="#b0a89c" />
                         <span>Produtos com margem abaixo de 40% precisam de atenção. Considere ajustar preços ou reduzir custos.</span>
                     </div>
-                </div>
+                </Card>
             )}
 
             <div className="analise-grid">
-                <div className="card">
+                <Card className="card">
                     <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <FiBarChart2 size={18} />
                         Mais Vendidos
                         <TooltipInfo id="vendas" texto="Produtos com maior quantidade de unidades vendidas. Mostra quais produtos saem mais e sao mais populares entre os clientes." />
                     </h3>
-                    <ResponsiveContainer width="100%" height={350}>
+                    {temVendas ? (<ResponsiveContainer width="100%" height={350}>
                         <BarChart data={dadosVendidos} layout="vertical" margin={{ right: 20, top: 20, bottom: 20 }}>
                             <CartesianGrid strokeDasharray="3 3" horizontal={false} />
                             <XAxis type="number" />
@@ -346,16 +357,16 @@ useEffect(() => {
                                 ))}
                             </Bar>
                         </BarChart>
-                    </ResponsiveContainer>
-                </div>
+                    </ResponsiveContainer>) : <GraficoVazio altura={350} />}
+                </Card>
 
-                <div className="card">
+                <Card className="card">
                     <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <FiDollarSign size={18} />
                         Mais Lucrativos
                         <TooltipInfo id="lucro" texto="Produtos que geram mais lucro total (quantidade vendida x lucro por unidade). Mostra quais produtos trazem mais dinheiro para o negocio." />
                     </h3>
-                    <ResponsiveContainer width="100%" height={350}>
+                    {temVendas ? (<ResponsiveContainer width="100%" height={350}>
                         <BarChart data={dadosLucro} layout="vertical" margin={{ right: 20, top: 20, bottom: 20 }}>
                             <CartesianGrid strokeDasharray="3 3" horizontal={false} />
                             <XAxis type="number" />
@@ -373,22 +384,23 @@ useEffect(() => {
                                 ))}
                             </Bar>
                         </BarChart>
-                    </ResponsiveContainer>
-                </div>
+                    </ResponsiveContainer>) : <GraficoVazio altura={350} />}
+                </Card>
             </div>
 
-<div className="card">
+<Card className="card">
     <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <FiPieChart size={18} />
         Distribuição do Faturamento
         <TooltipInfo id="faturamento" texto="Participacao de cada produto no faturamento total. Mostra quais produtos sao responsaveis pela maior parte da receita do negocio." />
     </h3>
+    {temFaturamento ? (
     <div className="pie-chart-container">
         <div className="pie-chart-wrapper">
             <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
                     <Pie
-                        data={dadosVendidos}
+                        data={dadosFaturamento}
                         cx="50%"
                         cy="50%"
                         labelLine={false}
@@ -398,7 +410,7 @@ useEffect(() => {
                         isAnimationActive={false}
                         nameKey="nome"
                     >
-                        {dadosVendidos.map((entry, index) => (
+                        {dadosFaturamento.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={cores[index % cores.length]} />
                         ))}
                     </Pie>
@@ -424,13 +436,12 @@ useEffect(() => {
         </div>
         <div className="pie-legend-wrapper">
             <h4 style={{ fontSize: 13, marginBottom: 8, color: 'var(--text-secondary)' }}>
-                Produtos ({dadosVendidos.length})
+                Produtos ({dadosFaturamento.length})
             </h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                {dadosVendidos
-                    .sort((a, b) => b.faturamento - a.faturamento)
+                {dadosFaturamento
                     .map((item, index) => {
-                        const percent = (item.faturamento / dadosVendidos.reduce((sum, i) => sum + i.faturamento, 0)) * 100;
+                        const percent = (item.faturamento / dadosFaturamento.reduce((sum, i) => sum + i.faturamento, 0)) * 100;
                         return (
                             <div 
                                 key={index} 
@@ -465,17 +476,13 @@ useEffect(() => {
             </div>
         </div>
     </div>
-    {dadosVendidos.length > 8 && (
-        <p className="text-muted" style={{ textAlign: 'center', fontSize: 11, marginTop: 8 }}>
-            * Apenas produtos com mais de 5% aparecem no rótulo. Todos aparecem na legenda.
-        </p>
-    )}
-</div>
+    ) : <GraficoVazio altura={300} />}
+</Card>
 
-            <div className="card">
+            <Card className="card">
                 <h3>Detalhamento por Produto</h3>
                 
-                <div className="table-responsive">
+                <DataTable className="table-responsive">
                     <table>
                         <thead>
                             <tr>
@@ -488,26 +495,27 @@ useEffect(() => {
                             </tr>
                         </thead>
                         <tbody>
+                            {!temVendas && <tr><td colSpan={6} style={{ textAlign: 'center', padding: 24 }}>Nenhuma venda finalizada registrada.</td></tr>}
                             {dadosTabela.map((p, index) => {
                                 const margemClass = p.margem >= 60 ? 'text-success' : p.margem >= 40 ? 'text-warning' : 'text-danger';
                                 return (
                                     <tr key={index}>
                                         <td>{p.nome}</td>
                                         <td>{p.quantidade} unidades</td>
-                                        <td>R$ {p.faturamento.toFixed(2).replace('.', ',')}</td>
-                                        <td>R$ {p.custo_total.toFixed(2).replace('.', ',')}</td>
-                                        <td>R$ {p.lucro.toFixed(2).replace('.', ',')}</td>
+                                        <td>R$ {formatarDecimal(p.faturamento)}</td>
+                                        <td>R$ {formatarDecimal(p.custo_total)}</td>
+                                        <td>R$ {formatarDecimal(p.lucro)}</td>
                                         <td className={margemClass}>{p.margem.toFixed(1)}%</td>
                                     </tr>
                                 );
                             })}
                         </tbody>
                     </table>
-                </div>
-            </div>
+                </DataTable>
+            </Card>
 
             {totalSemVenda > 0 && (
-                <div className="card" style={{ border: '1px solid #d4a84a' }}>
+                <Card className="card" style={{ border: '1px solid #d4a84a' }}>
                     <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#d4a84a' }}>
                         <FiXCircle size={18} />
                         Produtos sem Venda
@@ -518,7 +526,7 @@ useEffect(() => {
                     <p className="text-muted" style={{ marginBottom: 16 }}>
                         Estes produtos estao cadastrados mas nao tiveram nenhuma venda registrada.
                     </p>
-                    <div className="table-responsive">
+                    <DataTable className="table-responsive">
                         <table>
                             <thead>
                                 <tr>
@@ -537,17 +545,17 @@ useEffect(() => {
                                         <tr key={p.id}>
                                             <td>{p.nome}</td>
                                             <td>{p.categoria}</td>
-                                            <td>R$ {p.preco.toFixed(2).replace('.', ',')}</td>
-                                            <td>R$ {p.custo.toFixed(2).replace('.', ',')}</td>
+                                            <td>R$ {formatarDecimal(p.preco)}</td>
+                                            <td>R$ {formatarDecimal(p.custo)}</td>
                                             <td className={margemClass}>{margem.toFixed(1)}%</td>
                                         </tr>
                                     );
                                 })}
                             </tbody>
                         </table>
-                    </div>
+                    </DataTable>
                     <Paginacao pagina={paginaSemVenda} setPagina={setPaginaSemVenda} totalPaginas={totalPaginasSemVenda} />
-                </div>
+                </Card>
             )}
         </div>
     );

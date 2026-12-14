@@ -16,9 +16,17 @@ async function getAnaliseVendas(req, res) {
             return res.status(400).json({ mensagem: 'Usuário sem estabelecimento associado' });
         }
 
+        const { inicio, fim, categoria, produto } = req.query;
+        const valida = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0,10) === v;
+        if ((inicio && !valida(inicio)) || (fim && !valida(fim)) || (inicio && fim && inicio > fim) || (produto && !/^[1-9]\d*$/.test(produto)) || (categoria && typeof categoria !== 'string')) return res.status(400).json({ mensagem: 'Filtros inválidos' });
+        const filtros = [], args = [estabelecimento_id];
+        if (inicio) { filtros.push('c.updated_at >= ?'); args.push(inicio); }
+        if (fim) { filtros.push('c.updated_at < DATE_ADD(?, INTERVAL 1 DAY)'); args.push(fim); }
+        if (categoria) { filtros.push('pr.categoria = ?'); args.push(categoria); }
+        if (produto) { filtros.push('pr.id = ?'); args.push(produto); }
         const [pedidos] = await db.execute(
             `SELECT 
-                p.id as pedido_id,
+                p.id as pedido_id, c.id AS comanda_id, DATE_FORMAT(c.updated_at, '%Y-%m-%d') AS dia, pr.categoria,
                 p.produto_id,
                 pr.nome as produto_nome,
                 pr.preco_venda as preco_atual,
@@ -27,9 +35,11 @@ async function getAnaliseVendas(req, res) {
                 p.status
              FROM pedidos p
              JOIN produtos pr ON p.produto_id = pr.id
-             WHERE pr.estabelecimento_id = ?
-             ORDER BY p.created_at DESC`,
-            [estabelecimento_id]
+             JOIN comandas c ON c.id = p.comanda_id
+             WHERE pr.estabelecimento_id = ? AND c.estabelecimento_id = pr.estabelecimento_id AND c.status = 'fechada'
+             ${filtros.length ? " AND " + filtros.join(" AND ") : ""}
+              ORDER BY p.created_at DESC`,
+            args
         );
 
         const produtosMap = new Map();
@@ -80,10 +90,20 @@ async function getAnaliseVendas(req, res) {
         const lucro_geral = produtosOrdenados.reduce((sum, p) => sum + p.lucro_total, 0);
         const margem_geral = faturamento_geral > 0 ? (lucro_geral / faturamento_geral) * 100 : 0;
 
+        const dias = new Map(), categorias = new Map(), comandas = new Set();
+        const custos = new Map(produtosOrdenados.map(p => [p.produto_id, Number(p.custo)]));
+        for (const p of pedidos) {
+            const receita = Number(p.quantidade) * Number(p.preco_vendido);
+            const dia = dias.get(p.dia) || { dia:p.dia, faturamento:0, custo:0 };
+            dia.faturamento += receita; dia.custo += Number(p.quantidade) * (custos.get(p.produto_id) || 0); dias.set(p.dia,dia);
+            const nome = p.categoria || 'Sem categoria'; categorias.set(nome,(categorias.get(nome)||0)+receita); comandas.add(p.comanda_id);
+        }
+        const [[operacao]] = await db.execute("SELECT COUNT(*) AS abertas FROM comandas WHERE estabelecimento_id=? AND status='aberta'",[estabelecimento_id]);
         res.json({
+            evolucao: [...dias.values()].sort((a,b)=>a.dia.localeCompare(b.dia)), categorias:[...categorias].map(([nome,faturamento])=>({nome,faturamento})),
             produtos: produtosOrdenados,
             resumo: {
-                total_produtos: produtosOrdenados.length,
+                total_produtos: produtosOrdenados.length, comandas: comandas.size, abertas: operacao.abertas, ticket: comandas.size ? faturamento_geral/comandas.size : 0,
                 faturamento_geral: faturamento_geral,
                 lucro_geral: lucro_geral,
                 margem_geral: margem_geral

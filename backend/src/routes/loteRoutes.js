@@ -4,7 +4,7 @@ const { registrarLote, listarLotes, listarLotesPorIngrediente, deletarLote } = r
 
 const router = express.Router();
 
-router.use(autenticar);
+router.use(autenticar, autenticar.permitir('dono', 'gerente'));
 
 router.post('/', registrarLote);
 router.get('/', listarLotes);

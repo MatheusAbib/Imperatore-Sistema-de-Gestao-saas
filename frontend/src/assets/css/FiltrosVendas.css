@@ -1,0 +1,11 @@
+.fv-filtros{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:20px}.fv-filtros label{display:flex;flex-direction:column;gap:6px;flex:1 1 150px;font-size:13px}.fv-filtros select,.fv-filtros input{width:100%;min-width:0;height:42px;border:1px solid var(--border-color);border-radius:6px;background:var(--bg-card);color:var(--text-primary);padding:0 10px}.fv-filtros .btn{height:42px}.fv-secao{margin:24px 0 12px}.fv-nota{font-size:13px;color:var(--text-muted);margin:10px 0 20px}.fv-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}@media(max-width:600px){.fv-filtros label{flex-basis:100%}.fv-filtros .btn{width:100%}}
+.fv-ranking{align-self:start;min-width:0}.fv-ranking-subtitle{font-size:13px;color:var(--text-secondary);margin:6px 0 20px}.fv-ranking-list{display:grid;gap:18px}.fv-ranking-row{display:flex;align-items:center;gap:12px;min-width:0}.fv-ranking-position{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:6px;background:#f0ece7;color:#79695d;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}.fv-ranking-content{flex:1;min-width:0}.fv-ranking-label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;margin-bottom:8px}.fv-ranking-label strong{font-weight:600;overflow-wrap:anywhere}.fv-ranking-label span{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text-secondary)}.fv-ranking-track{height:8px;border-radius:4px;background:#e8e3de;overflow:hidden}.fv-ranking-bar{height:100%;border-radius:4px;background:#b85a3a}@media(max-width:480px){.fv-ranking-row{gap:8px}.fv-ranking-label{gap:6px}}
+
+.charts-grid:has(> .fv-ranking) {
+    align-items: stretch;
+}
+
+.charts-grid > .fv-ranking {
+    align-self: stretch;
+}
+

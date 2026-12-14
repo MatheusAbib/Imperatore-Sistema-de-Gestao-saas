@@ -1,0 +1,19 @@
+.est-page { min-width:0; }
+.est-tabs { display:flex; gap:8px; border-bottom:1px solid var(--border-color); margin-bottom:24px; overflow-x:auto; }
+.est-tabs button { display:flex; align-items:center; gap:9px; padding:13px 18px; border:0; border-bottom:2px solid transparent; background:transparent; color:var(--text-secondary); font:600 13px var(--font-body); cursor:pointer; white-space:nowrap; }
+.est-tabs button.active { border-bottom-color:var(--primary); color:var(--primary); background:#b85a3a08; }
+.est-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px; flex-wrap:wrap; }
+.est-toolbar h2 { font:650 18px var(--font-body); margin:0 0 5px; }
+.est-toolbar p { font-size:13px; color:var(--text-secondary); margin:0; }
+.est-filters { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:16px; }
+.est-filters select { width:auto; min-width:180px; max-width:100%; }
+.est-filters span { margin-left:auto; font-size:12px; color:var(--text-secondary); }
+.est-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:20px; }
+.est-stat { text-align:left; display:grid; gap:8px; padding:16px; border:1px solid var(--border-color); border-radius:9px; background:var(--bg-card); cursor:pointer; font:500 13px var(--font-body); color:var(--text-secondary); }
+.est-stat.selected { border-color:var(--primary); background:#b85a3a08; }
+.est-stat strong { font-size:26px; }
+.est-status { display:inline-block; border:1px solid currentColor; border-radius:5px; padding:4px 8px; font-size:12px; white-space:nowrap; }
+.est-vencido { color:#ad5149; }.est-hoje,.est-breve { color:#946b2c; }.est-regular { color:#56805c; }.est-sem-data { color:#756b65; }
+.est-page .est-link { white-space:nowrap; font-size:12px; padding:6px 10px; }
+.est-page button:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+@media(max-width:768px) { .est-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .est-tabs button { padding:12px 10px; } .est-filters select { flex:1 1 180px; } .est-toolbar .btn { width:100%; } }

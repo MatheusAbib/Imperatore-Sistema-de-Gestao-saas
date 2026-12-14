@@ -1,0 +1,66 @@
+ .imp-about { display:grid; gap:24px; min-width:0; }
+.imp-about .page-header { margin-bottom:0; }
+.imp-about h2,.imp-about h3 { font-family:var(--font-body); letter-spacing:-.025em; }
+.imp-about-brand img { width:28px; height:28px; object-fit:contain; }
+.imp-about-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    padding: clamp(20px, 2.5vw, 32px);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background:
+        #f3efe9;
+    background-size: auto, 32px 32px, 32px 32px, auto;
+    color: var(--text-primary);
+}
+
+.imp-about-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.imp-about-hero h2 {
+    color: var(--text-primary);
+    font-size: clamp(22px, 2.2vw, 30px);
+    margin-bottom: 10px;
+}
+
+.imp-about-hero p {
+    color: var(--text-secondary);
+    max-width: 620px;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.imp-about-meta {
+    display: grid;
+    gap: 6px;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+.imp-about-section { display:grid; gap:14px; min-width:0; }
+.imp-about-section>h2 { font-size:19px; }
+.imp-about-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.imp-about-two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.imp-about-card { border:1px solid var(--border-color); border-radius:10px; background:var(--bg-card); padding:22px; min-width:0; display:flex; flex-direction:column; gap:12px; }
+.imp-about-card>svg { color:var(--primary); }
+.imp-about-card h3 { font-size:16px; }
+.imp-about-card p,.imp-about-roles p { font-size:14px; line-height:1.65; color:var(--text-secondary); }
+.imp-about-verde>svg { color:var(--green); }.imp-about-azul>svg { color:var(--blue); }.imp-about-dourado>svg { color:var(--gold); }.imp-about-roxo>svg { color:var(--purple); }
+.imp-about-flow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid var(--border-color); border-radius:10px; background:var(--bg-card); }
+.imp-about-flow>div { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:18px; border-right:1px solid var(--border-color); font-size:13px; }
+.imp-about-flow>div:last-child { border:0; }.imp-about-flow span { color:var(--primary); font-weight:700; }.imp-about-flow svg { margin-left:auto; color:var(--gold); }
+.imp-about-calc { display:grid; gap:9px; background:var(--bg-hover); padding:16px; border-radius:8px; font-size:14px; }.imp-about-calc strong { color:var(--primary); border-top:1px solid var(--border-color); padding-top:10px; }
+.imp-about-status { display:flex; flex-wrap:wrap; gap:8px; }.imp-about-status span { border:1px solid var(--border-color); padding:6px 9px; border-radius:5px; font-size:12px; }
+.imp-about-roles { border:1px solid var(--border-color); border-radius:10px; background:var(--bg-card); }.imp-about-roles>div { display:grid; grid-template-columns:24px 125px 1fr; gap:12px; align-items:center; padding:16px; border-bottom:1px solid var(--border-color); }.imp-about-roles>div:last-child { border:0; }.imp-about-roles svg { color:var(--primary); }.imp-about-roles strong { font-size:14px; }
+.imp-about-author { flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; }.imp-about-links { display:flex; gap:8px; }.imp-about-links a { display:grid; place-items:center; width:38px; height:38px; border:1px solid var(--border-color); border-radius:7px; color:var(--text-secondary); }.imp-about-links a:hover { color:var(--primary); border-color:var(--primary); }
+@media(max-width:1100px){.imp-about-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.imp-about-flow{grid-template-columns:repeat(2,minmax(0,1fr));}.imp-about-flow>div:nth-child(-n+2){border-bottom:1px solid var(--border-color);}}
+@media(max-width:600px){.imp-about-grid,.imp-about-flow{grid-template-columns:1fr;}.imp-about-hero{flex-direction:column;align-items:flex-start;}.imp-about-flow>div{border-right:0;border-bottom:1px solid var(--border-color);}.imp-about-flow svg{transform:rotate(90deg);}.imp-about-roles>div{grid-template-columns:24px 1fr;}.imp-about-roles p{grid-column:2;}.imp-about-card{padding:16px;}}
+

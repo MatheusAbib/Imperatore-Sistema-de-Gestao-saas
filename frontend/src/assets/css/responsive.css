@@ -30,16 +30,6 @@
     color: #ffffff;
 }
 
-.mobile-header-estabelecimento span {
-    font-size: 11px;
-    color: var(--gold);
-    opacity: 0.8;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100px;
-}
-
 .mobile-header h1 {
     font-family: var(--font-title);
     font-size: 20px;
@@ -79,24 +69,19 @@
 }
 
 @media (max-width: 991px) {
-        .atendente-grid {
+
+    .atendente-grid {
         grid-template-columns: 1fr !important;
     }
 
-      .lotes-container {
+    .status-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .analise-grid {
         grid-template-columns: 1fr 1fr !important;
     }
 
-    .lotes-filtro-select {
-        max-width: 100%;
-    }
-
-    .status-grid{
-           grid-template-columns: repeat(3, 1fr); 
-    }
-     .analise-grid {
-        grid-template-columns: 1fr 1fr !important;
-    }
     .sidebar {
         transform: translateX(-100%);
         transition: transform 0.3s ease;
@@ -123,10 +108,6 @@
         font-size: 22px !important;
     }
 
-    .sidebar-perfil {
-        font-size: 10px !important;
-    }
-
     .sidebar-btn span {
         display: inline !important;
     }
@@ -134,15 +115,6 @@
     .sidebar-btn {
         justify-content: flex-start !important;
         padding: 10px 14px !important;
-    }
-
-    .sidebar-usuario span {
-        display: inline !important;
-    }
-
-    .sidebar-usuario {
-        justify-content: flex-start !important;
-        padding: 8px 14px !important;
     }
 
     .sidebar-footer .sidebar-btn span {
@@ -162,37 +134,11 @@
         max-height: 400px !important;
         transform: none !important;
     }
-    .lotes-container {
-        grid-template-columns: 1fr !important;
-    }
-
-    .lotes-ingredientes-grid {
-        grid-template-columns: 1fr !important;
-    }
-
-    .lotes-ingredientes-list {
-        max-height: 250px !important;
-    }
-
-    .comandas-grid {
-        grid-template-columns: 1fr !important;
-    }
-
-    .sobre-grid {
-        grid-template-columns: 1fr 1fr !important;
-    }
-
-    .sobre-grid-cards {
-        grid-template-columns: 1fr 1fr !important;
-    }
-
-    .sobre-grid-2 {
-        grid-template-columns: 1fr !important;
-    }
 }
 
 @media (max-width: 768px) {
-  .pie-chart-container {
+
+    .pie-chart-container {
         flex-direction: column;
         gap: 16px;
     }
@@ -206,7 +152,8 @@
         width: 100%;
         max-height: 250px;
     }
-        .alerta-margem-grid {
+
+    .alerta-margem-grid {
         grid-template-columns: 1fr;
     }
 
@@ -225,71 +172,6 @@
         font-size: 11px;
     }
 
-       .lotes-container .table-responsive table {
-        min-width: 400px;
-    }
-      .login-header-full {
-        gap: 8px;
-        text-align: center;
-        padding: 12px 20px;
-    }
-
-    .login-footer-full {
-        padding: 12px 20px;
-    }
-
-    .login-card {
-        padding: 24px 16px;
-    }
-
-    .login-brand h1 {
-        font-size: 24px;
-    }
-
-    .login-card-header h2 {
-        font-size: 20px;
-    }
-
-    .login-input-wrapper input {
-        padding: 10px 36px 10px 36px;
-        font-size: 14px;
-    }
-.lotes-container {
-        grid-template-columns: 1fr !important;
-    }
-
-    .lotes-ingredientes-list {
-        max-height: 200px !important;
-    }
-
-    .lotes-header {
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    .btn-novo-lote {
-        width: 100%;
-        justify-content: center;
-    }
-
-    .lotes-filtros {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .lotes-filtro-select {
-        max-width: 100%;
-    }
-
-    .lote-botoes {
-        flex-direction: column;
-    }
-
-    .lote-botoes .btn {
-        width: 100%;
-        justify-content: center;
-    }
-
     .quantidade-wrapper {
         flex-direction: column;
     }
@@ -301,7 +183,8 @@
     .unidade-badge {
         width: 100%;
     }
-     .analise-grid {
+
+    .analise-grid {
         grid-template-columns: 1fr !important;
         gap: 14px;
     }
@@ -321,6 +204,7 @@
     .analise-grid .recharts-yAxis {
         font-size: 10px;
     }
+
     .table-responsive {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
@@ -445,10 +329,9 @@
         max-height: 50vh;
     }
 
-        .modal-body-estabelecimento{
+    .modal-body-estabelecimento {
         padding: 16px;
     }
-
 
     .modal-footer {
         padding: 12px 16px;
@@ -459,12 +342,6 @@
         flex: 1;
         min-width: 80px;
         text-align: center;
-    }
-
-    .produtos-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 8px;
-        max-height: 300px !important;
     }
 
     .produto-btn {
@@ -480,22 +357,13 @@
         font-size: 10px;
     }
 
-    .produto-btn-icon {
-        font-size: 16px;
-    }
-
-   .comanda-inputs {
+    .comanda-inputs {
         flex-direction: column;
         gap: 8px;
     }
 
     .comanda-inputs input {
         width: 100%;
-    }
-
-    .btn-nova-comanda {
-        width: 100%;
-        justify-content: center;
     }
 
     .comanda-inputs .btn {
@@ -631,161 +499,9 @@
         font-size: 14px;
         padding: 8px 12px 8px 36px;
     }
-
-    .suggestions-grid {
-        grid-template-columns: 1fr !important;
-    }
-
-    .stats-grid {
-        grid-template-columns: 1fr !important;
-    }
-
-    .sobre-grid {
-        grid-template-columns: 1fr !important;
-    }
-
-    .sobre-grid-cards {
-        grid-template-columns: 1fr !important;
-        gap: 14px;
-    }
-
-    .sobre-card {
-        padding: 14px;
-    }
-
-    .sobre-header {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    .sobre-card > div:first-child {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    .sobre-info-item div {
-        flex-wrap: wrap;
-    }
-
-    .sobre-destaque {
-        flex-wrap: wrap;
-    }
-
-    .sobre-grid-2 {
-        grid-template-columns: 1fr !important;
-    }
-
-    .sobre-cards {
-        grid-template-columns: 1fr !important;
-    }
-
-    .logs-filtros {
-        grid-template-columns: 1fr 1fr !important;
-    }
-
-    .logs-filtros.quatro-colunas {
-        grid-template-columns: 1fr 1fr !important;
-    }
- .lotes-container {
-        grid-template-columns: 1fr !important;
-        gap: 14px;
-    }
-
-    .lotes-ingredientes-grid {
-        grid-template-columns: 1fr !important;
-    }
-
-    .lotes-ingredientes-list {
-        max-height: 200px !important;
-    }
-
-    .comandas-grid {
-        grid-template-columns: 1fr !important;
-    }
-
-    .comandas-atendente {
-        grid-template-columns: 1fr !important;
-    }
 }
 
 @media (max-width: 480px) {
-    .login-page {
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-    }
-
-    .login-center {
-        min-height: auto;
-        padding: 10px;
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .login-wrapper {
-        max-width: 100%;
-        padding: 0 10px;
-    }
-
-    .login-card {
-        padding: 20px 16px;
-        border-radius: 10px;
-    }
-
-    .login-brand h1 {
-        font-size: 22px;
-    }
-
-    .login-brand-icon {
-        width: 28px;
-        height: 28px;
-    }
-
-    .login-card-header p {
-        font-size: 13px;
-    }
-
-    .login-input-wrapper input {
-        font-size: 14px;
-        padding: 8px 36px 8px 36px;
-    }
-
-    .login-submit {
-        font-size: 14px;
-        padding: 10px;
-    }
-
-    .login-header-full {
-        padding: 8px 16px;
-    }
-
-    .login-header-brand span {
-        font-size: 15px;
-    }
-
-    .login-footer-full {
-        padding: 8px 16px;
-        flex-direction: column;
-        text-align: center;
-        gap: 4px;
-    }
-
-    .login-footer-text {
-        font-size: 11px;
-    }
-
-    .login-footer-links {
-        font-size: 11px;
-        gap: 10px;
-    }
-
-    .login-error {
-        font-size: 12px;
-        padding: 8px 12px;
-    }
 
     .pie-chart-wrapper {
         height: 250px;
@@ -815,47 +531,8 @@
         font-size: 13px;
     }
 
-    .lotes-container .table-responsive table {
-        min-width: 350px;
-    }
-
-    .login-header-brand span {
-        font-size: 16px;
-    }
-
-    .login-footer-text {
-        font-size: 12px;
-    }
-
-    .login-footer-links {
-        font-size: 12px;
-    }
-
-    .mobile-header-estabelecimento span {
-        font-size: 10px;
-        max-width: 70px;
-    }
-
     .mobile-header-center span {
         font-size: 15px;
-    }
-
-    .lotes-ingredientes-list {
-        max-height: 150px !important;
-    }
-
-    .paginacao-lotes {
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .paginacao-lotes .btn {
-        padding: 4px 10px;
-        font-size: 12px;
-    }
-
-    .paginacao-lotes span {
-        font-size: 12px;
     }
 
     .mobile-header h1 {
@@ -929,29 +606,6 @@
 
     .cardapio-preco {
         font-size: 15px;
-    }
-
-    .produtos-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 6px;
-        max-height: 250px !important;
-    }
-
-    .produto-btn {
-        padding: 6px 4px;
-        min-height: 50px;
-    }
-
-    .produto-btn-nome {
-        font-size: 10px;
-    }
-
-    .produto-btn-preco {
-        font-size: 9px;
-    }
-
-    .produto-btn-icon {
-        font-size: 14px;
     }
 
     .notificacoes-dropdown {
@@ -1076,11 +730,6 @@
         padding: 8px 12px !important;
     }
 
-    .sidebar-usuario {
-        font-size: 12px !important;
-        padding: 6px 12px !important;
-    }
-
     .filter-group {
         flex-direction: column;
         gap: 6px;
@@ -1101,50 +750,6 @@
         text-align: center;
         font-size: 12px;
         padding: 6px 10px;
-    }
-
-    .login-card {
-        padding: 20px 14px;
-    }
-
-    .login-brand h1 {
-        font-size: 22px;
-    }
-
-    .logs-filtros {
-        grid-template-columns: 1fr !important;
-    }
-
-    .logs-filtros.quatro-colunas {
-        grid-template-columns: 1fr !important;
-    }
-
-    .sobre-card {
-        padding: 12px;
-    }
-
-    .sobre-card > div:first-child h4 {
-        font-size: 14px;
-    }
-
-    .sobre-card p {
-        font-size: 12px;
-    }
-
-    .sobre-fluxo-texto p {
-        font-size: 13px;
-    }
-
-    .sobre-descricao {
-        font-size: 14px;
-    }
-
-    .sobre-grid-2 {
-        grid-template-columns: 1fr !important;
-    }
-
-    .lotes-container {
-        grid-template-columns: 1fr !important;
     }
 
     .atendente-grid {
@@ -1176,14 +781,6 @@
         font-size: 9px;
     }
 
-    .comandas-grid {
-        grid-template-columns: 1fr !important;
-    }
-
-    .comandas-atendente {
-        grid-template-columns: 1fr !important;
-    }
-
     .analise-grid {
         gap: 10px;
     }
@@ -1202,8 +799,8 @@
 }
 
 @media (max-width: 360px) {
+
     .status-grid {
-        grid-template-columns: 1fr 1fr !important;
         gap: 6px;
     }
 
@@ -1219,18 +816,6 @@
         font-size: 9px;
     }
 
-    .cardapio-grid {
-        grid-template-columns: 1fr 1fr !important;
-    }
-
-    .produtos-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
-    }
-
-    .validity-grid {
-        grid-template-columns: 1fr 1fr !important;
-    }
-
     .modal-footer {
         flex-direction: column;
     }
@@ -1243,13 +828,10 @@
         width: 250px !important;
         right: 5px !important;
     }
-
-    .logs-filtros {
-        grid-template-columns: 1fr !important;
-    }
 }
 
 @media (min-width: 768px) and (max-width: 991px) {
+
     .status-grid {
         grid-template-columns: repeat(3, 1fr) !important;
     }
@@ -1262,10 +844,6 @@
         grid-template-columns: repeat(2, 1fr) !important;
     }
 
-    .produtos-grid {
-        grid-template-columns: repeat(3, 1fr) !important;
-    }
-
     .cardapio-grid {
         grid-template-columns: repeat(3, 1fr) !important;
     }
@@ -1273,56 +851,34 @@
     .cozinha-grid {
         grid-template-columns: repeat(2, 1fr) !important;
     }
+}
 
-    .logs-filtros {
-        grid-template-columns: 1fr 1fr 1fr !important;
-    }
+@media (max-width: 1450px) {
 
-    .sobre-grid {
-        grid-template-columns: 1fr 1fr !important;
-    }
-
-    .sobre-grid-2 {
-        grid-template-columns: 1fr 1fr !important;
-    }
-
-    .comandas-grid {
-        grid-template-columns: 1fr 1fr !important;
-    }
-
-    .lotes-container {
-        grid-template-columns: 1fr 1fr !important;
+    .comanda-inputs {
+        display: flex;
+        justify-content: space-evenly;
+        flex-wrap: wrap;
+        flex-direction: column;
     }
 }
 
-@media (max-width: 1450px){
-    .comanda-inputs{
+@media (max-width: 1300px) {
+
+    .status-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .status-card-value {
+        font-size: 18px;
+    }
+
+    .comanda-inputs {
         display: flex;
-    justify-content: space-evenly;
-    flex-wrap: wrap;
-    flex-direction: column;
+        justify-content: space-evenly;
+        flex-wrap: wrap;
+        flex-direction: column;
     }
-
-}
-
-@media (max-width: 1300px){
-    .status-grid{
-            grid-template-columns: repeat(3, 1fr);
-    }
-    .status-card-value{
-    font-size: 18px;
-    }
-    .sobre-grid-cards{
-        grid-template-columns: 1fr;
-    }
-
-    .comanda-inputs{
-        display: flex;
-    justify-content: space-evenly;
-    flex-wrap: wrap;
-    flex-direction: column;
-    }
-  
 }
 
 @media (min-width: 1200px) {
@@ -1338,26 +894,11 @@
     .status-grid {
         grid-template-columns: repeat(4, 1fr) !important;
     }
-
-    .produtos-grid {
-        grid-template-columns: repeat(3, 1fr) !important;
-    }
-
-    .logs-filtros {
-        grid-template-columns: 1fr 1fr 1fr 1fr 1fr !important;
-    }
-}
-
-.hide-mobile {
-    display: block;
-}
-
-.show-mobile {
-    display: none;
 }
 
 @media (max-width: 768px) {
-   .notificacoes-dropdown {
+
+    .notificacoes-dropdown {
         position: fixed !important;
         top: 50% !important;
         left: 50% !important;
@@ -1401,30 +942,6 @@
     .notificacoes-btn {
         font-size: 11px !important;
         padding: 4px 10px !important;
-    }
-
-    .hide-mobile {
-        display: none !important;
-    }
-
-    .show-mobile {
-        display: block !important;
-    }
-
-    .text-center-mobile {
-        text-align: center !important;
-    }
-
-    .flex-column-mobile {
-        flex-direction: column !important;
-    }
-
-    .gap-mobile {
-        gap: 8px !important;
-    }
-
-    .w-full-mobile {
-        width: 100% !important;
     }
 }
 

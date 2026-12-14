@@ -10,11 +10,18 @@ const {
 
 const router = express.Router();
 
-router.use(autenticar);
+router.use(autenticar, autenticar.permitir('dono', 'gerente'));
 
 router.post('/', criarIngrediente);
 router.get('/', listarIngredientes);
 router.get('/:id', buscarIngrediente);
+router.get('/:id/produtos', async (req,res,next) => {
+    try {
+        const db = require('../config/database');
+        const [rows] = await db.execute(`SELECT p.id,p.nome,p.categoria,pi.quantidade,COALESCE(i.unidade_uso,i.unidade) AS unidade FROM produto_ingredientes pi JOIN produtos p ON p.id=pi.produto_id JOIN ingredientes i ON i.id=pi.ingrediente_id WHERE i.id=? AND i.estabelecimento_id=? AND p.estabelecimento_id=? ORDER BY p.nome`, [req.params.id,req.usuario.estabelecimento_id,req.usuario.estabelecimento_id]);
+        res.json(rows);
+    } catch(error) { next(error); }
+});
 router.put('/:id', atualizarIngrediente);
 router.delete('/:id', deletarIngrediente);
 

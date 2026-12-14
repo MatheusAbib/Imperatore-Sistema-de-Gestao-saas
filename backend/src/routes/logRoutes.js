@@ -4,7 +4,7 @@ const { listarLogs, limparLogsAntigos } = require('../controllers/logController'
 
 const router = express.Router();
 
-router.use(autenticar);
+router.use(autenticar, autenticar.permitir('admin', 'dono', 'gerente'));
 
 router.get('/', listarLogs);
 router.delete('/limpar', limparLogsAntigos);

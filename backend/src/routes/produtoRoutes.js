@@ -13,7 +13,8 @@ const {
 
 const router = express.Router();
 
-router.use(autenticar);
+router.use(autenticar, autenticar.permitir('dono', 'gerente', 'atendente', 'cozinha'));
+router.use((req,res,next) => req.method === 'GET' ? next() : autenticar.permitir('dono','gerente')(req,res,next));
 
 router.post('/', criarProduto);
 router.get('/', listarProdutos);

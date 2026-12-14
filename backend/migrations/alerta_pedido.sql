@@ -1,0 +1,1 @@
+ALTER TABLE pedidos ADD COLUMN alerta_ativo TINYINT(1) NOT NULL DEFAULT 0;

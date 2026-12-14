@@ -1,80 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import api from '../../services/api';
+import { Skeleton, SkeletonCard } from '../ui/Skeleton';
+import { pedidosService, notificacoesService } from '../../services/dominios';
+import { Button, Card, PageHeader } from '../ui';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { 
     FiClock, FiCoffee, FiCheckCircle, FiAlertCircle, 
-    FiShoppingBag, FiClipboard, FiRefreshCw, FiBell
+    FiRefreshCw, FiBell, FiUser
 } from 'react-icons/fi';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-
-function Cozinha() {
-    const [pedidos, setPedidos] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [atualizando, setAtualizando] = useState(false);
-    const [notificando, setNotificando] = useState({});
-
-    useEffect(() => {
-        carregarPedidos();
-        const interval = setInterval(carregarPedidos, 5000);
-        return () => clearInterval(interval);
-    }, []);
-
-const carregarPedidos = async () => {
-    setLoading(true);
-    setAtualizando(true);
-    try {
-        const response = await api.get('/pedidos/cozinha');
-        const pedidosOrdenados = response.data.sort((a, b) => {
-            return new Date(b.created_at) - new Date(a.created_at);
-        });
-        setPedidos(pedidosOrdenados);
-    } catch (error) {
-        console.error('Erro ao carregar pedidos', error);
-    } finally {
-        setAtualizando(false);
-        setLoading(false);
-    }
-};
-
-    const atualizarStatus = async (pedidoId, status) => {
-        setLoading(true);
-        try {
-            await api.put(`/pedidos/${pedidoId}/status`, { status });
-            
-            setPedidos(prevPedidos => 
-                prevPedidos.map(p => 
-                    p.id === pedidoId 
-                        ? { ...p, status_atual: status } 
-                        : p
-                )
-            );
-            
-            toast.success('Status atualizado com sucesso!');
-        } catch (error) {
-            console.error('Erro ao atualizar status', error);
-            toast.error('Erro ao atualizar status');
-            await carregarPedidos();
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const enviarNotificacao = async (pedidoId) => {
-        setNotificando(prev => ({ ...prev, [pedidoId]: true }));
-        try {
-            const pedido = pedidos.find(p => p.id === pedidoId);
-            await api.post('/notificacoes', {
-                mensagem: `Pedido da Mesa ${pedido.numero_mesa} - ${pedido.produto_nome} está pronto a mais de 5 minutos!`,
-                pedido_id: pedidoId
-            });
-            toast.success('Notificação enviada para o atendente!');
-        } catch (error) {
-            console.error('Erro ao enviar notificação', error);
-            toast.error('Erro ao enviar notificação');
-        } finally {
-            setNotificando(prev => ({ ...prev, [pedidoId]: false }));
-        }
-    };
+import '../../assets/css/Operacao.css';
+import { toast } from 'react-toastify';
 
     const getStatusConfig = (status) => {
         const configs = {
@@ -105,21 +38,35 @@ const carregarPedidos = async () => {
         };
     };
 
-    const pedidosPendentes = pedidos.filter(p => p.status_atual === 'pendente');
-    const pedidosPreparo = pedidos.filter(p => p.status_atual === 'preparo');
-    const pedidosProntos = pedidos.filter(p => p.status_atual === 'pronto');
 
-    const PedidoCard = ({ pedido, status, acao, labelBotao, corBotao }) => {
+const agruparPedidos = pedidos => {
+    const grupos = new Map();
+    for (const pedido of pedidos) {
+        const status = pedido.status_atual;
+        const chave = JSON.stringify([pedido.comanda_id, pedido.produto_id, status, pedido.observacao || '', status === 'pendente' ? null : pedido.responsavel_status_id ?? pedido.id, status === 'pendente' ? null : pedido[`${status}_por_nome`]]);
+        if (!grupos.has(chave)) grupos.set(chave, { ...pedido, chave, ids: [], quantidades: [], quantidade: 0, itens: [] });
+        const grupo = grupos.get(chave);
+        grupo.ids.push(pedido.id);
+        grupo.itens.push(pedido);
+        grupo.quantidades.push(Number(pedido.quantidade));
+        grupo.quantidade += Number(pedido.quantidade);
+        if (new Date(pedido.status_created_at) < new Date(grupo.status_created_at)) grupo.status_created_at = pedido.status_created_at;
+    }
+    return [...grupos.values()];
+};
+
+    const PedidoCard = ({ pedido, status, acao, labelBotao, corBotao, atualizarStatus, enviarNotificacao, ocupado, notificando }) => {
         const config = getStatusConfig(status);
         const StatusIcon = config.icon;
-        const tempoPronto = status === 'pronto' ? Math.floor((new Date() - new Date(pedido.updated_at)) / 60000) : 0;
-        const mostrarNotificacao = status === 'pronto' && tempoPronto >= 5;
+        const tempoPronto = status === 'pronto' ? Math.floor((new Date() - new Date(pedido.status_created_at || pedido.updated_at)) / 60000) : 0;
+        const idsAlerta = pedido.itens.filter(item => Math.floor((Date.now() - new Date(item.status_created_at || item.updated_at)) / 60000) >= 5).map(item => item.id);
+        const mostrarNotificacao = status === 'pronto' && idsAlerta.length > 0;
 
         return (
             <div className="pedido-card">
                 <div className="pedido-card-header">
                     <div className="pedido-card-mesa">
-                        <FiClipboard size={16} />
+                        
                         <strong>Mesa {pedido.numero_mesa}</strong>
                     </div>
                     <span className="pedido-card-status" style={{ color: config.cor }}>
@@ -128,49 +75,53 @@ const carregarPedidos = async () => {
                     </span>
                 </div>
                 <div className="pedido-card-body">
-                    <span className="pedido-card-produto">
-                        <FiShoppingBag size={14} />
-                        {pedido.produto_nome}
-                        {pedido.observacao && (
-                            <span className="pedido-card-obs">
-                                ({pedido.observacao})
-                            </span>
-                        )}
-                    </span>
-                    <span className="pedido-card-quantidade">
-                        {pedido.quantidade}x
-                    </span>
-                </div>
+    <strong className="pedido-card-produto">{pedido.produto_nome}</strong>
+    <span className="pedido-card-quantidade">
+        {Number(pedido.quantidade).toLocaleString('pt-BR')}×
+    </span>
+</div>
+{pedido.ids.length > 1 && <div className="op-pedido-agrupado">{pedido.ids.length} pedidos agrupados · {pedido.quantidades.map(q => q.toLocaleString('pt-BR')).join(' + ')} unidades</div>}
+{pedido.observacao && (
+    <div className="op-pedido-observacao">
+        <strong>Observação:</strong> {pedido.observacao}
+    </div>
+)}
+                {status !== 'pendente' && (
+    <div className="op-pedido-responsavel">
+        <span className="op-responsavel-icone">
+            <FiUser size={14} />
+        </span>
+        <span className="op-responsavel-texto">
+            <small>{status === 'preparo' ? 'Em preparo por' : 'Finalizado por'}</small>
+            <strong>{pedido[`${status}_por_nome`] || 'Não registrado'}</strong>
+        </span>
+    </div>
+)}
                 <div className="pedido-card-footer">
                     <div className="pedido-card-footer-left">
-                        <small>
-                            {new Date(pedido.created_at).toLocaleTimeString('pt-BR', { 
-                                hour: '2-digit', 
-                                minute: '2-digit' 
-                            })}
-                        </small>
+                        <small>{Math.max(0, Math.floor((Date.now() - new Date(pedido.created_at)) / 60000))} min desde {pedido.ids.length > 1 ? 'o primeiro pedido' : 'o pedido'}</small>
                         {status === 'pronto' && (
                             <small style={{ color: tempoPronto >= 5 ? '#dc3545' : '#6c757d' }}>
-                                • {tempoPronto} min pronto
+                                {pedido.ids.length > 1 ? 'Primeiro pronto há' : 'Pronto há'} {tempoPronto} min
                             </small>
                         )}
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
                         {mostrarNotificacao && (
-                            <button
+                            <Button
                                 className="btn btn-warning"
-                                onClick={() => enviarNotificacao(pedido.id)}
-                                disabled={notificando[pedido.id]}
+                                onClick={() => enviarNotificacao(idsAlerta)}
+                                disabled={notificando}
                                 style={{ padding: '6px 10px', fontSize: 12 }}
                             >
                                 <FiBell size={14} />
-                            </button>
+                            </Button>
                         )}
                         {acao && (
                             <button
                                 className={`btn ${corBotao}`}
-                                onClick={() => atualizarStatus(pedido.id, acao)}
-                                disabled={loading}
+                                onClick={() => atualizarStatus(pedido.ids, acao)}
+                                disabled={ocupado}
                             >
                                 {labelBotao}
                             </button>
@@ -181,10 +132,84 @@ const carregarPedidos = async () => {
         );
     };
 
+
+function Cozinha() {
+    const [pedidos, setPedidos] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [atualizando, setAtualizando] = useState(false);
+    const [notificando, setNotificando] = useState({});
+
+    const consultando = useRef(false);
+    const mutacoes = useRef(new Set());
+    const versao = useRef(0);
+    const [ocupados, setOcupados] = useState({});
+    const [erro, setErro] = useState(false);
+    const carregarPedidos = useCallback(async (manual = false) => {
+        if (consultando.current || mutacoes.current.size) return;
+        consultando.current = true;
+        const atual = versao.current;
+        if (manual) setAtualizando(true);
+        try {
+            const response = await pedidosService.get('/pedidos/cozinha');
+            if (atual === versao.current) setPedidos(response.data.filter(p => p.status_atual !== 'entregue').sort((a,b) => new Date(a.created_at) - new Date(b.created_at)));
+            setErro(false);
+        } catch (error) {
+            setErro(true);
+        } finally {
+            consultando.current = false;
+            setAtualizando(false);
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        carregarPedidos();
+        const interval = setInterval(() => carregarPedidos(), 5000);
+        return () => clearInterval(interval);
+    }, [carregarPedidos]);
+
+    const atualizarStatus = async (ids, status) => {
+        if (ids.some(id => mutacoes.current.has(id))) return;
+        ids.forEach(id => mutacoes.current.add(id));
+        versao.current++;
+        setOcupados(prev => ({ ...prev, ...Object.fromEntries(ids.map(id => [id, true])) }));
+        try {
+            await pedidosService.put('/pedidos/grupo/status', { ids, status });
+            setPedidos(prev => prev.filter(p => !ids.includes(p.id)));
+            toast.success('Status atualizado com sucesso!');
+        } catch (error) {
+            toast.error(error.response?.data?.mensagem || 'Erro ao atualizar pedidos');
+        } finally {
+            ids.forEach(id => mutacoes.current.delete(id));
+            setOcupados(prev => ({ ...prev, ...Object.fromEntries(ids.map(id => [id, false])) }));
+            carregarPedidos();
+        }
+    };
+
+    const enviarNotificacao = async ids => {
+        setNotificando(prev => ({ ...prev, ...Object.fromEntries(ids.map(id => [id, true])) }));
+        try {
+            const resultados = await Promise.allSettled(ids.map(id => {
+                const pedido = pedidos.find(p => p.id === id);
+                return notificacoesService.post('/notificacoes', { mensagem: `Pedido da Mesa ${pedido.numero_mesa} - ${pedido.produto_nome} está pronto há mais de 5 minutos!`, pedido_id: id, alerta: true });
+            }));
+            const falhas = resultados.filter(r => r.status === 'rejected').length;
+            if (falhas) toast.error(`${falhas} alerta(s) não enviado(s). Atualize os pedidos e tente novamente.`);
+            else toast.success('Notificação enviada para o atendente!');
+        } finally {
+            setNotificando(prev => ({ ...prev, ...Object.fromEntries(ids.map(id => [id, false])) }));
+        }
+    };
+
+    const grupos = agruparPedidos(pedidos);
+    const pedidosPendentes = grupos.filter(p => p.status_atual === 'pendente');
+    const pedidosPreparo = grupos.filter(p => p.status_atual === 'preparo');
+    const pedidosProntos = grupos.filter(p => p.status_atual === 'pronto');
+
     if (loading && pedidos.length === 0) {
         return (
             <div className="skeleton-container">
-                <div className="page-header">
+                <PageHeader className="page-header">
                     <div>
                         <h1 style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                             <FiCoffee size={28} color="var(--primary)" />
@@ -192,18 +217,18 @@ const carregarPedidos = async () => {
                         </h1>
                         <p className="text-muted">Gerencie os pedidos em tempo real</p>
                     </div>
-                    <div className="skeleton-card" style={{ width: 140, height: 40, minHeight: 40 }}></div>
-                </div>
-                <div className="cozinha-grid">
-                    <div className="card">
-                        <div className="skeleton-card" style={{ height: 300, minHeight: 300 }}></div>
-                    </div>
-                    <div className="card">
-                        <div className="skeleton-card" style={{ height: 300, minHeight: 300 }}></div>
-                    </div>
-                    <div className="card">
-                        <div className="skeleton-card" style={{ height: 300, minHeight: 300 }}></div>
-                    </div>
+                    <Skeleton height={40} width={140}/>
+                </PageHeader>
+                <div className="cozinha-grid op-cozinha">
+                    <Card className="card">
+                        <div className="imp-sk-stack"><Skeleton width="55%" height={20}/><SkeletonCard kind="detail"/><SkeletonCard kind="detail"/></div>
+                    </Card>
+                    <Card className="card">
+                        <div className="imp-sk-stack"><Skeleton width="55%" height={20}/><SkeletonCard kind="detail"/><SkeletonCard kind="detail"/></div>
+                    </Card>
+                    <Card className="card">
+                        <div className="imp-sk-stack"><Skeleton width="55%" height={20}/><SkeletonCard kind="detail"/><SkeletonCard kind="detail"/></div>
+                    </Card>
                 </div>
             </div>
         );
@@ -211,9 +236,8 @@ const carregarPedidos = async () => {
 
     return (
         <>
-            <ToastContainer position="top-right" autoClose={3000} theme="dark" />
 
-            <div className="page-header">
+            <PageHeader className="page-header">
                 <div>
                     <h1 style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <FiCoffee size={28} color="var(--primary)" />
@@ -221,26 +245,27 @@ const carregarPedidos = async () => {
                     </h1>
                     <p className="text-muted">Gerencie os pedidos em tempo real</p>
                 </div>
-                <button 
+                <Button 
                     className="btn btn-secondary" 
-                    onClick={carregarPedidos}
+                    onClick={() => carregarPedidos(true)}
                     disabled={atualizando}
                     style={{ display: 'flex', alignItems: 'center', gap: 6 }}
                 >
                     <FiRefreshCw size={16} className={atualizando ? 'spinning' : ''} />
                     {atualizando ? 'Atualizando...' : 'Atualizar'}
-                </button>
-            </div>
+                </Button>
+            </PageHeader>
 
+            <div className="op-toolbar"><span>{erro ? "Falha na atualização. Tentando novamente…" : "Atualização automática a cada 5 segundos"}</span></div>
             {pedidos.length === 0 ? (
-                <div className="card empty-state">
+                <Card className="card empty-state">
                     <FiCheckCircle size={48} color="var(--green)" />
                     <h3>Tudo em ordem!</h3>
                     <p className="text-muted">Nenhum pedido pendente no momento</p>
-                </div>
+                </Card>
             ) : (
-                <div className="cozinha-grid">
-                    <div className="card card-cozinha">
+                <div className="cozinha-grid op-cozinha">
+                    <Card className="card card-cozinha">
                         <h2 className="cozinha-title" style={{ color: '#d4a84a' }}>
                             <FiClock size={20} />
                             Pendentes
@@ -252,8 +277,9 @@ const carregarPedidos = async () => {
                             <div className="pedidos-scroll">
                                 {pedidosPendentes.map(pedido => (
                                     <PedidoCard
-                                        key={pedido.id}
+                                        key={pedido.chave}
                                         pedido={pedido}
+                                        ocupado={pedido.ids.some(id => ocupados[id])} notificando={pedido.ids.some(id => notificando[id])} atualizarStatus={atualizarStatus} enviarNotificacao={enviarNotificacao}
                                         status="pendente"
                                         acao="preparo"
                                         labelBotao="Iniciar Preparo"
@@ -262,9 +288,9 @@ const carregarPedidos = async () => {
                                 ))}
                             </div>
                         )}
-                    </div>
+                    </Card>
 
-                    <div className="card card-cozinha">
+                    <Card className="card card-cozinha">
                         <h2 className="cozinha-title" style={{ color: '#5a7a8c' }}>
                             <FiCoffee size={20} />
                             Em preparo
@@ -276,8 +302,9 @@ const carregarPedidos = async () => {
                             <div className="pedidos-scroll">
                                 {pedidosPreparo.map(pedido => (
                                     <PedidoCard
-                                        key={pedido.id}
+                                        key={pedido.chave}
                                         pedido={pedido}
+                                        ocupado={pedido.ids.some(id => ocupados[id])} notificando={pedido.ids.some(id => notificando[id])} atualizarStatus={atualizarStatus} enviarNotificacao={enviarNotificacao}
                                         status="preparo"
                                         acao="pronto"
                                         labelBotao="Marcar Pronto"
@@ -286,9 +313,9 @@ const carregarPedidos = async () => {
                                 ))}
                             </div>
                         )}
-                    </div>
+                    </Card>
 
-                    <div className="card card-cozinha">
+                    <Card className="card card-cozinha">
                         <h2 className="cozinha-title" style={{ color: '#6b8c4a' }}>
                             <FiCheckCircle size={20} />
                             Prontos
@@ -300,14 +327,15 @@ const carregarPedidos = async () => {
                             <div className="pedidos-scroll">
                                 {pedidosProntos.map(pedido => (
                                     <PedidoCard
-                                        key={pedido.id}
+                                        key={pedido.chave}
                                         pedido={pedido}
+                                        ocupado={pedido.ids.some(id => ocupados[id])} notificando={pedido.ids.some(id => notificando[id])} atualizarStatus={atualizarStatus} enviarNotificacao={enviarNotificacao}
                                         status="pronto"
                                     />
                                 ))}
                             </div>
                         )}
-                    </div>
+                    </Card>
                 </div>
             )}
         </>

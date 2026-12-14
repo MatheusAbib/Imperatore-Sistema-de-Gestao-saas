@@ -1,0 +1,21 @@
+.imp-detail-row{cursor:pointer}.imp-detail-row>td{transition:background-color 150ms ease}.imp-detail-row:hover>td{background-color:rgba(0,0,0,.025)}.imp-detail-row .imp-detail-eye{display:inline-grid;place-items:center;width:34px;height:34px;color:var(--primary);border:1px solid var(--border-color);border-radius:7px;background:transparent}.imp-detail-name{font-size:20px;margin:0 0 18px}.imp-detail-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.imp-detail-fields>div{display:grid;gap:7px;border:1px solid var(--border-color);border-radius:8px;padding:14px;min-width:0}.imp-detail-fields small{color:var(--text-secondary);font-size:12px}.imp-detail-fields strong{overflow-wrap:anywhere;font-size:14px}.imp-detail-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}@media(max-width:600px){.imp-detail-fields{grid-template-columns:1fr}.imp-detail-links>.btn{width:100%}}
+
+.imp-modal .btn.imp-detail-delete {
+    margin-right: 0;
+    background: #c95858 !important;
+    color: #ffffff !important;
+    border: 1px solid #c95858 !important;
+    box-shadow: none !important;
+}
+
+.imp-modal .btn.imp-detail-delete:hover:not(:disabled) {
+    background: rgba(201, 88, 88, 0.07) !important;
+}
+
+
+.imp-modal .btn.imp-detail-delete {
+    margin-right: 0;
+}
+
+.imp-ing-tabs{display:flex;gap:4px;border-bottom:1px solid var(--border-color);margin-bottom:20px;overflow-x:auto}.imp-ing-tabs button{flex:1;padding:12px 10px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--text-secondary);font:600 13px var(--font-body);white-space:nowrap;cursor:pointer}.imp-ing-tabs button.active{color:var(--primary);border-bottom-color:var(--primary)}.imp-ing-tabs button:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+

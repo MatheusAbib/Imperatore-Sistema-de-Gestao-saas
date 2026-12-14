@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 
-function gerarToken(usuarioId, estabelecimentoId) {
-    return jwt.sign({ id: usuarioId, estabelecimento_id: estabelecimentoId }, process.env.JWT_SECRET, { expiresIn: '7d' });
+function gerarToken(usuarioId, estabelecimentoId, versao = 0) {
+    return jwt.sign({ id: usuarioId, estabelecimento_id: estabelecimentoId, versao }, process.env.JWT_SECRET, { expiresIn: '7d' });
 }
 
 function verificarToken(token) {

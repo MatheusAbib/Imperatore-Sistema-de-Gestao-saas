@@ -4,7 +4,7 @@ const { getAnaliseVendas } = require('../controllers/analiseController');
 
 const router = express.Router();
 
-router.use(autenticar);
+router.use(autenticar, autenticar.permitir('dono', 'gerente'));
 
 router.get('/vendas', getAnaliseVendas);
 

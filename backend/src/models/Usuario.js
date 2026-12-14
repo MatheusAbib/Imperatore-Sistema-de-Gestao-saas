@@ -20,7 +20,7 @@ class Usuario {
 
     static async buscarPorId(id) {
         const [rows] = await db.execute(
-            'SELECT id, nome, email, perfil, estabelecimento_id, created_at FROM usuarios WHERE id = ?',
+            'SELECT id, nome, email, perfil, estabelecimento_id, created_at, sessao_versao FROM usuarios WHERE id = ?',
             [id]
         );
         return rows[0];

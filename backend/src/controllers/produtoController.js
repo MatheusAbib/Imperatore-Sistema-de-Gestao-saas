@@ -12,7 +12,7 @@ async function criarProduto(req, res) {
     const { nome, preco_venda, categoria } = req.body;
     const estabelecimento_id = await getEstabelecimentoId(req.usuarioId);
 
-    if (!nome || !preco_venda) {
+    if (!nome || !Number.isFinite(Number(preco_venda)) || Number(preco_venda) <= 0) {
         return res.status(400).json({ mensagem: 'Nome e preco de venda sao obrigatorios' });
     }
 
@@ -29,7 +29,7 @@ async function listarProdutos(req, res) {
     const produtos = await Produto.listarPorEstabelecimento(estabelecimento_id);
 
     for (const produto of produtos) {
-        produto.custo = await Produto.calcularCusto(produto.id, estabelecimento_id);
+        produto.custo = Number(produto.custo);
         produto.margem = produto.preco_venda > 0 
             ? ((produto.preco_venda - produto.custo) / produto.preco_venda * 100).toFixed(2)
             : 0;
@@ -92,6 +92,7 @@ async function deletarProduto(req, res) {
 async function adicionarIngrediente(req, res) {
     const { id } = req.params;
     const { ingrediente_id, quantidade } = req.body;
+    if (!Number.isFinite(Number(quantidade)) || Number(quantidade) <= 0) return res.status(400).json({ mensagem: 'Quantidade inválida' });
     const estabelecimento_id = await getEstabelecimentoId(req.usuarioId);
 
     const produto = await Produto.buscarPorId(id, estabelecimento_id);

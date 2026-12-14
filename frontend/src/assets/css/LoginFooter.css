@@ -1,0 +1,116 @@
+.il-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    min-height: 72px;
+    padding: 14px 22px;
+    color: var(--il-muted);
+    font-size: 12px;
+}
+
+.il-footer-brand {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.il-footer-brand strong {
+    color: var(--il-text);
+    font-family: var(--font-title);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.il-footer-separator {
+    width: 1px;
+    height: 16px;
+    background: var(--il-border);
+}
+
+.il-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.il-footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--il-muted);
+    transition: color .2s;
+}
+
+.il-footer-link:hover {
+    color: var(--il-primary);
+}
+
+.il-footer-about {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 38px;
+    padding: 8px 14px;
+    border: 1px solid var(--il-border);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--il-text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, color .2s;
+}
+
+.il-footer-about:hover {
+    border-color: var(--il-primary);
+    background: #eee4da;
+    color: var(--il-primary);
+}
+
+@media (max-width: 850px) {
+    .il-footer {
+        justify-content: center;
+        padding: 20px 12px;
+    }
+
+    .il-footer-brand {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .il-footer-actions {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .il-footer-brand {
+        font-size: 10px;
+        gap: 8px;
+    }
+
+    .il-footer-actions {
+        gap: 14px;
+    }
+
+    .il-footer-link span {
+        display: none;
+    }
+
+    .il-footer-link {
+        width: 38px;
+        height: 38px;
+        justify-content: center;
+        border: 1px solid var(--il-border);
+        border-radius: 7px;
+    }
+}
+button.il-footer-link { border:0; background:transparent; font:inherit; cursor:pointer; }
+@media(max-width:480px) { button.il-footer-link { border:1px solid var(--il-border); } }
+

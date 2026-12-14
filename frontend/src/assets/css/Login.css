@@ -1,0 +1,86 @@
+.imperatore-login {
+    --il-dark: var(--text-primary);
+    --il-primary: var(--primary);
+    --il-gold: var(--gold);
+    --il-background: var(--bg-body);
+    --il-surface: var(--bg-card);
+    --il-text: var(--text-primary);
+    --il-muted: #777;
+    --il-border: var(--border-color);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 16px 0;
+    background: var(--il-background);
+    font-family: var(--font-body);
+}
+.il-main {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: center;
+    gap: 32px clamp(24px, 5vw, 90px);
+    padding: clamp(28px, 4vw, 64px);
+    border-radius: 16px;
+    background: radial-gradient(ellipse at 40% 45%, #45403c, #2c2c2c 75%);
+    min-height: 610px;
+}
+.il-graphics { position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(#ffffff09 1px, transparent 1px), linear-gradient(90deg, #ffffff09 1px, transparent 1px); background-size: 36px 36px; }
+.il-graphics svg { width: 100%; height: 100%; fill: none; stroke: #b85a3a; stroke-opacity: .24; stroke-width: 1; animation: il-drift 16s ease-in-out infinite alternate; }
+.il-brand { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; color: #fafafa; font-size: 27px; font-weight: 600; letter-spacing: -.8px; }
+.il-brand img { width: 38px; height: 38px; object-fit: contain; }
+.il-presentation { width: 100%; max-width: 610px; justify-self: center; padding: 20px 0 38px; }
+.il-eyebrow { color: var(--gold-light); font-size: 11px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; }
+.il-presentation h1 { font-family: var(--font-body); font-size: clamp(32px, 3.6vw, 58px); line-height: 1.14; letter-spacing: -.045em; color: #fafafa; margin: 20px 0 36px; }
+.il-presentation h1 em { display: block; font-style: normal; color: #d18c74; }
+.il-benefits { display: grid; gap: 23px; }
+.il-benefit { display: flex; align-items: center; gap: 15px; }
+.il-benefit-icon { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0; color: #d18c74; border: 1px solid #b85a3a66; border-radius: 9px; background: #b85a3a22; backdrop-filter: blur(8px); }
+.il-benefit h3 { font-family: var(--font-body); font-size: 15px; color: #fafafa; margin-bottom: 5px; }
+.il-benefit p { color: #c3bdb9; font-size: 13px; line-height: 1.6; }
+.il-access { width: min(100%, 520px); justify-self: center; padding: 13px; border: 1px solid #ffffff30; border-radius: 16px; background: linear-gradient(135deg, #ffffff1c, #ffffff08); backdrop-filter: blur(14px); animation: il-arrive .45s ease both; }
+.il-form-container { padding: clamp(26px, 3vw, 46px); border-radius: 10px; background: var(--il-surface); }
+.il-form-heading { margin-bottom: 32px; }
+.il-form-heading h2 { font-family: var(--font-body); font-size: clamp(24px, 2.4vw, 34px); letter-spacing: -.9px; color: var(--il-text); }
+.il-form-heading p { color: var(--il-muted); font-size: 13px; line-height: 1.6; margin-top: 10px; }
+.il-form { display: grid; gap: 21px; }
+.il-field label { font-size: 13px; color: var(--il-text); margin-bottom: 9px; }
+.il-input { display: flex; align-items: center; gap: 12px; padding: 0 14px; height: 54px; border: 1px solid var(--il-border); border-radius: 7px; background: #ffffff; color: #999; transition: border-color .2s; }
+.il-input:focus-within { border-color: var(--il-primary); color: var(--il-primary); }
+.il-input > svg { flex-shrink: 0; }
+.imperatore-login .il-input input { flex: 1; min-width: 0; width: 100%; height: 100%; border: 0; padding: 0; background: transparent; outline: none; font-size: 14px; color: var(--il-text); }
+.il-input input::placeholder { color: #999; }
+.il-password-toggle { display: grid; place-items: center; width: 32px; height: 34px; flex-shrink: 0; border: 0; background: transparent; color: inherit; cursor: pointer; border-radius: 5px; }
+.il-password-toggle:hover { background: #f0edea; }
+.il-submit { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; padding: 12px 18px; margin-top: 5px; border: 1px solid transparent; border-radius: 7px; background: var(--il-primary); color: #fff; font: 600 14px var(--font-body); cursor: pointer; transition: background .2s; }
+.il-submit:not(:disabled):hover { background: var(--primary-hover); }
+.il-submit:disabled { background: #e8e4e0; color: #81766f; border-color: #e0dcd8; cursor: not-allowed; }
+.il-error { display: flex; align-items: center; gap: 10px; padding: 12px; margin-bottom: 20px; border: 1px solid #dfb9ae; border-radius: 7px; background: #f5e5df; color: #943f30; font-size: 13px; }
+.il-error svg { flex-shrink: 0; }
+.il-spinner { animation: il-spin .8s linear infinite; }
+.imperatore-login button:focus-visible, .imperatore-login a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+@keyframes il-arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes il-spin { to { transform: rotate(360deg); } }
+@keyframes il-drift { to { transform: translateX(25px) scale(1.04); } }
+@media (max-width: 850px) {
+    .imperatore-login { padding: 10px 10px 0; }
+    .il-main { grid-template-columns: 1fr; grid-template-rows: auto auto auto; gap: 28px; padding: 28px; min-height: auto; }
+    .il-brand { justify-content: center; }
+    .il-access { grid-row: 2; }
+    .il-presentation { padding: 12px 0; max-width: 520px; }
+    .il-presentation h1 { margin-bottom: 24px; }
+}
+@media (max-width: 480px) {
+    .il-main { padding: 22px 14px; border-radius: 12px; }
+    .il-access { padding: 8px; }
+    .il-form-container { padding: 26px 18px; }
+    .il-presentation { padding: 12px 8px; }
+    .il-presentation h1 { font-size: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { .il-access, .il-graphics svg { animation: none; } }

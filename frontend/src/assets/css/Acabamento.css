@@ -1,0 +1,90 @@
+button.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; line-height:1.25; box-shadow:none; transition:background-color .16s,border-color .16s,color .16s; }
+button.btn > svg,button.btn-icon > svg { display:block; flex-shrink:0; align-self:center; margin:0!important; }
+button.btn-icon { border:1px solid transparent; transition:background-color .16s,border-color .16s,color .16s; }
+button.btn-icon:not(:disabled):hover { border-color:#e0dcd8; }
+button.btn:disabled,button.btn-icon:disabled { background:#e3ded9!important; color:#81766f!important; border-color:#d5cec8!important; opacity:1; cursor:not-allowed; transform:none!important; box-shadow:none!important; }
+button.btn:focus-visible,button.btn-icon:focus-visible { outline:2px solid #b85a3a; outline-offset:3px; }
+.loading-text { animation:none; font-size:14px; }
+.loading-spinner { width:36px; height:36px; border-width:3px; }
+.imp-toast-container { --toastify-color-light:#fafafa; --toastify-text-color-light:#2c2c2c; --toastify-color-success:#56805c; --toastify-color-error:#ad5149; --toastify-color-warning:#a57b36; --toastify-color-info:#557b91; --toastify-toast-width:370px; }
+.imp-toast-container .Toastify__toast { background:#fafafa; color:#2c2c2c; border:1px solid #ded8d2; border-left:3px solid #b88b4a; border-radius:9px; box-shadow:0 4px 16px #2c2c2c12; padding:14px 16px; min-height:72px; font:500 13px/1.5 var(--font-body); }
+.imp-toast-container .Toastify__toast--success { border-left-color:#56805c; }
+.imp-toast-container .Toastify__toast--error { border-left-color:#ad5149; }
+.imp-toast-container .Toastify__toast--warning { border-left-color:#a57b36; }
+.imp-toast-container .Toastify__toast--info { border-left-color:#557b91; }
+.imp-toast-container .Toastify__toast-body { align-items:center; gap:10px; padding:0; }
+.imp-toast-container .Toastify__toast-icon { width:21px; flex-shrink:0; }
+.imp-toast-container .Toastify__close-button { color:#756b65; opacity:1; }
+.imp-toast-container .Toastify__progress-bar { height:3px; }
+.container .notificacoes-dropdown { background:#fafafa; border:1px solid #d5cec8; border-radius:12px; box-shadow:0 6px 22px #2c2c2c18; }
+.container .notificacoes-header { padding:16px; border-bottom:1px solid #e0dcd8; gap:12px; }
+.container .notificacoes-header .imp-notification-heading { display:flex; align-items:center; gap:9px; color:#2c2c2c; font-size:15px; }
+.imp-notification-heading > svg { color:#b85a3a; }
+.imp-notification-heading small { background:#eee5df; color:#95492f; border-radius:6px; padding:3px 7px; font-size:11px; }
+.container .nav-notification-close { border-color:#e0dcd8; color:#756b65; }
+.container .notificacoes-actions { gap:8px; }
+.container .notificacoes-btn { min-height:34px; border:1px solid #d5cec8; background:transparent; color:#4a3f3a; padding:6px 10px; font-weight:600; }
+.container .notificacoes-btn.limpar { color:#ad5149; }
+.container .notificacoes-btn:hover { background:#eee9e4; }
+.container .notificacoes-list { padding:0; }
+.container .notificacao-item-dropdown { justify-content:flex-start; align-items:flex-start; padding:14px 16px; gap:12px; border-bottom:1px solid #e0dcd8; }
+.container .notificacao-item-dropdown:hover { background:#f1eeea; }
+.imp-notification-symbol { display:grid; place-items:center; width:34px; height:34px; flex-shrink:0; background:#b85a3a0d; border:1px solid #b85a3a40; color:#b85a3a; border-radius:7px; }
+.imp-notification-content { display:grid; gap:5px; min-width:0; flex:1; }
+.container .notificacao-item-dropdown .notificacao-text { color:#2c2c2c; overflow-wrap:anywhere; font-size:13px; }
+.container .notificacao-tempo { color:#756b65; }
+.container .notificacoes-vazio,.container .notificacoes-vazio p { color:#756b65; }
+.container .notificacoes-vazio svg { color:#b88b4a; }
+@media(max-width:991px) { .container .notificacoes-dropdown { width:min(380px,calc(100vw - 24px))!important; right:12px!important; max-height:calc(100dvh - 82px)!important; } }
+@media(max-width:480px) { .imp-toast-container.Toastify__toast-container { top:auto!important; bottom:12px!important; left:12px!important; right:12px!important; width:auto!important; transform:none!important; } .imp-toast-container .Toastify__toast { margin-bottom:8px; } .container .notificacoes-header { flex-direction:row!important; align-items:center!important; } .container .notificacao-item-dropdown { flex-direction:row!important; align-items:flex-start!important; padding:12px!important; } .container .notificacao-item-dropdown .notificacao-text { font-size:13px!important; } .container .notificacao-tempo { font-size:11px!important; } }
+@media(prefers-reduced-motion:reduce) { button.btn,button.btn-icon { transition:none; } .loading-icon,.skeleton-card,.skeleton-table { animation:none; } }
+
+.imp-toast-container {
+    --toastify-color-progress-light: var(--primary);
+    --toastify-color-progress-dark: var(--primary);
+    --toastify-color-progress-success: var(--toastify-color-success);
+    --toastify-color-progress-error: var(--toastify-color-error);
+    --toastify-color-progress-warning: var(--toastify-color-warning);
+    --toastify-color-progress-info: var(--toastify-color-info);
+    --toastify-icon-color-success: var(--toastify-color-success);
+    --toastify-icon-color-error: var(--toastify-color-error);
+    --toastify-icon-color-warning: var(--toastify-color-warning);
+    --toastify-icon-color-info: var(--toastify-color-info);
+}
+
+.imp-toast-container .Toastify__progress-bar {
+    height: 3px;
+    opacity: 1;
+}
+
+.imp-toast-container .Toastify__progress-bar--default {
+    background: var(--primary);
+}
+
+.imp-toast-container .Toastify__toast-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    flex-shrink: 0;
+}
+
+.imp-toast-container .Toastify__toast-icon svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+}
+
+button.btn.btn-success:not(.btn-icon):not(:disabled) {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+    box-shadow: none;
+}
+button.btn.btn-success:not(.btn-icon):hover:not(:disabled) {
+    background: var(--green-hover);
+    border-color: var(--green-hover);
+    color: #fff;
+    box-shadow: none;
+    transform: none;
+}

@@ -1,0 +1,26 @@
+.il-field-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.il-recover-link{background:transparent;border:0;color:#b85a3a;font:600 12px var(--font-body);cursor:pointer;padding:0;line-height:1.5}
+.il-recover-link:hover{text-decoration:underline}
+.imp-modal-overlay .ir-modal{width:min(100%,520px);padding:0;outline:none}
+.ir-modal .ir-description{margin:0 0 20px;color:#706963;font-size:14px;line-height:1.6}
+.ir-modal .form-group input{width:100%;box-sizing:border-box}
+.ir-password{position:relative}
+.ir-password input{padding-right:46px!important}
+.ir-password button{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:6px;background:transparent;color:#756b65;cursor:pointer;font-size:18px}
+.ir-password button:hover{background:#f4f2ef}
+.ir-hint{font-size:12px;color:#706963;margin:0;line-height:1.5}
+.ir-error{color:#ad5149;font-size:13px;margin:0 0 16px}
+.ir-success{border:1px solid #d8e0d3;background:#f1f4ef;border-radius:8px;padding:16px;color:#465a40;font-size:14px;line-height:1.6}
+.ir-success p{margin:8px 0 0}
+
+.ir-validation{display:grid;gap:9px;padding:12px 14px;border:1px solid #e5dfd9;border-radius:8px;background:#f7f5f2;font-size:12px;line-height:1.5}
+.ir-validation>div{display:flex;align-items:center;gap:8px}
+.ir-validation svg{flex:none;width:15px;height:15px}
+.ir-validation .ir-valid{color:#367650}
+.ir-validation .ir-invalid{color:#ad5149}
+.ir-validation .ir-neutral{color:#706963}
+
+.ir-new-password{display:grid;gap:12px;min-width:0;grid-column:1/-1}
+.ir-new-password .form-group{margin:0;min-width:0}
+.ir-new-password input{width:100%;box-sizing:border-box}
+.ir-new-password .ir-validation{margin-bottom:4px}

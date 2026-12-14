@@ -1,15 +1,30 @@
-import React, { useState, useEffect } from 'react';
-import api from '../../services/api';
-import { 
-    FiPlus, FiTrash2, FiSearch, FiX, FiCoffee, FiPackage, 
-    FiShoppingBag, FiCreditCard, FiUser, FiClipboard, 
-    FiCheckCircle, FiClock, FiAlertCircle, FiDollarSign,
-    FiChevronLeft, FiChevronRight
-} from 'react-icons/fi';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { Skeleton, SkeletonCard, SkeletonTable, SkeletonFilters } from '../ui/Skeleton';
+import { paginarLista } from '../../utils/paginacao';
+import { produtosService, comandasService, pedidosService } from '../../services/dominios';
+import AdicionarItemModal from '../modals/Atendente/AdicionarItemModal';
+import RemoverItemModal from '../modals/Atendente/RemoverItemModal';
+import FecharComandaModal from '../modals/Atendente/FecharComandaModal';
+import { Button, Card, DataTable, EmptyState, IconButton, PageHeader, Pagination, SearchBox } from '../ui';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { FiPlus, FiTrash2, FiSearch, FiX, FiCoffee, FiClipboard, FiCheckCircle, FiClock, FiAlertCircle, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import '../../assets/css/Operacao.css';
+import '../../assets/css/ComandaAtendimento.css';
+import { toast } from 'react-toastify';
+
+function formatarTempo(data) {
+    const minutos = Math.max(0, Math.floor((Date.now() - new Date(data).getTime()) / 60000));
+    if (!Number.isFinite(minutos)) return '—';
+    if (minutos < 60) return `${minutos} min`;
+    if (minutos < 1440) return `${Math.floor(minutos / 60)} h ${minutos % 60} min`;
+    const dias = Math.floor(minutos / 1440);
+    return `${dias} ${dias === 1 ? 'dia' : 'dias'}`;
+}
 
 function Atendente() {
+    const [buscaMesa, setBuscaMesa] = useState('');
+    const [filtro, setFiltro] = useState('todas');
+    const [categoria, setCategoria] = useState('');
+    const consultandoComandas = useRef(false);
     const [produtos, setProdutos] = useState([]);
     const [busca, setBusca] = useState('');
     const [comandas, setComandas] = useState([]);
@@ -31,19 +46,43 @@ function Atendente() {
     const itensPorPagina = 15;
 
     useEffect(() => {
-        carregarDadosIniciais();
-    }, []);
-
-    useEffect(() => {
         const interval = setInterval(() => {
             if (comandaAtual) {
                 carregarStatusPedidos(comandaAtual.id);
+                carregarItensComanda(comandaAtual.id);
             }
         }, 5000);
         return () => clearInterval(interval);
     }, [comandaAtual]);
 
-    const carregarDadosIniciais = async () => {
+    const carregarProdutos = useCallback(async () => {
+        try {
+            const response = await produtosService.get('/produtos');
+            setProdutos(response.data);
+        } catch (error) {
+            console.error('Erro ao carregar produtos', error);
+            toast.error('Erro ao carregar produtos');
+        }
+    }, []);
+
+    const carregarComandas = useCallback(async (silencioso = false) => {
+        if (consultandoComandas.current) return;
+        consultandoComandas.current = true;
+        try {
+            const response = await comandasService.get('/comandas');
+            setComandas(response.data);
+        } catch (error) {
+            console.error('Erro ao carregar comandas', error);
+            if (!silencioso) toast.error('Erro ao carregar comandas');
+        } finally { consultandoComandas.current = false; }
+    }, []);
+
+    useEffect(() => {
+        const timer = setInterval(() => carregarComandas(true), 5000);
+        return () => clearInterval(timer);
+    }, [carregarComandas]);
+
+    const carregarDadosIniciais = useCallback(async () => {
         setLoadingInicial(true);
         try {
             await Promise.all([
@@ -55,31 +94,15 @@ function Atendente() {
         } finally {
             setLoadingInicial(false);
         }
-    };
+    }, [carregarProdutos, carregarComandas]);
 
-    const carregarProdutos = async () => {
-        try {
-            const response = await api.get('/produtos');
-            setProdutos(response.data);
-        } catch (error) {
-            console.error('Erro ao carregar produtos', error);
-            toast.error('Erro ao carregar produtos');
-        }
-    };
-
-    const carregarComandas = async () => {
-        try {
-            const response = await api.get('/comandas');
-            setComandas(response.data);
-        } catch (error) {
-            console.error('Erro ao carregar comandas', error);
-            toast.error('Erro ao carregar comandas');
-        }
-    };
+    useEffect(() => {
+        carregarDadosIniciais();
+    }, [carregarDadosIniciais]);
 
     const carregarItensComanda = async (comandaId) => {
         try {
-            const response = await api.get(`/comandas/${comandaId}/itens`);
+            const response = await comandasService.get(`/comandas/${comandaId}/itens`);
             setItensComanda(response.data);
         } catch (error) {
             console.error('Erro ao carregar itens', error);
@@ -88,7 +111,7 @@ function Atendente() {
 
     const carregarStatusPedidos = async (comandaId) => {
         try {
-            const response = await api.get(`/comandas/${comandaId}/pedidos/status`);
+            const response = await comandasService.get(`/comandas/${comandaId}/pedidos/status`);
             setStatusPedidos(response.data);
         } catch (error) {
             console.error('Erro ao carregar status', error);
@@ -96,16 +119,16 @@ function Atendente() {
     };
 
     const criarComanda = async () => {
-        if (!numeroMesa) {
-            toast.warning('Digite o número da mesa');
+        if (!Number.isSafeInteger(Number(numeroMesa)) || Number(numeroMesa) <= 0 || !nomeCliente.trim()) {
+            toast.warning('Informe um número de mesa válido e o nome do cliente');
             return;
         }
 
         setLoadingAcao(true);
         try {
-            const response = await api.post('/comandas', {
+            const response = await comandasService.post('/comandas', {
                 numero_mesa: parseInt(numeroMesa),
-                nome_cliente: nomeCliente || null
+                nome_cliente: nomeCliente.trim()
             });
             setComandaAtual(response.data);
             setNumeroMesa('');
@@ -139,14 +162,14 @@ function Atendente() {
     const confirmarAdicionarItem = async () => {
         if (!produtoSelecionado) return;
         
-        if (!quantidade || parseFloat(quantidade) <= 0) {
+        if (!Number.isInteger(Number(quantidade)) || Number(quantidade) <= 0) {
             toast.warning('Digite uma quantidade válida');
             return;
         }
 
         setLoadingAcao(true);
         try {
-            await api.post('/comandas/itens', {
+            await comandasService.post('/comandas/itens', {
                 comanda_id: comandaAtual.id,
                 produto_id: produtoSelecionado.id,
                 quantidade: parseFloat(quantidade),
@@ -176,7 +199,7 @@ function Atendente() {
         if (!modalConfirmacao) return;
         setLoadingAcao(true);
         try {
-            await api.delete(`/comandas/itens/${modalConfirmacao.id}`);
+            await comandasService.delete(`/comandas/itens/${modalConfirmacao.id}`);
             await carregarItensComanda(comandaAtual.id);
             await carregarComandas();
             toast.success('Item removido com sucesso');
@@ -192,12 +215,12 @@ function Atendente() {
     const marcarEntregue = async (itemId) => {
         setLoadingAcao(true);
         try {
-            await api.put(`/pedidos/${itemId}/status`, { status: 'entregue' });
+            await pedidosService.put(`/pedidos/${itemId}/status`, { status: 'entregue' });
             
             setStatusPedidos(prev => 
                 prev.map(s => 
                     s.id === itemId 
-                        ? { ...s, status: 'entregue' } 
+                        ? { ...s, status: 'entregue', alerta_ativo: 0 } 
                         : s
                 )
             );
@@ -212,13 +235,15 @@ function Atendente() {
     };
 
     const fecharComanda = async () => {
+        if (bloqueioFechamento) return;
         setModalFecharComanda(true);
     };
 
     const confirmarFecharComanda = async () => {
+        if (bloqueioFechamento) return;
         setLoadingAcao(true);
         try {
-            await api.put(`/comandas/${comandaAtual.id}/fechar`);
+            await comandasService.put(`/comandas/${comandaAtual.id}/fechar`);
             setComandaAtual(null);
             setItensComanda([]);
             setMostrarProdutos(false);
@@ -226,24 +251,25 @@ function Atendente() {
             toast.success('Comanda fechada com sucesso!');
         } catch (error) {
             console.error('Erro ao fechar comanda', error);
-            toast.error('Erro ao fechar comanda');
+            toast.error(error.response?.data?.mensagem || 'Erro ao fechar comanda');
         } finally {
             setLoadingAcao(false);
             setModalFecharComanda(false);
         }
     };
 
-    const produtosFiltrados = produtos.filter(p =>
+    const comandasFiltradas = comandas.filter(c => (`${c.numero_mesa} ${c.nome_cliente || ''}`).toLowerCase().includes(buscaMesa.toLowerCase()) && (filtro === 'todas' || Number(c[filtro]) > 0)).sort((a,b) => Number(Number(b.alertas)>0) - Number(Number(a.alertas)>0) || Number(b.prontos > 0) - Number(a.prontos > 0) || new Date(a.created_at) - new Date(b.created_at));
+    const produtosFiltrados = produtos.filter(p => (!categoria || p.categoria === categoria) && (
         p.nome.toLowerCase().includes(busca.toLowerCase()) ||
         (p.categoria && p.categoria.toLowerCase().includes(busca.toLowerCase()))
-    );
+    ));
 
-    const produtosPaginados = produtosFiltrados.slice(
-        (paginaProdutos - 1) * itensPorPagina,
-        paginaProdutos * itensPorPagina
-    );
+    const produtosPaginados = paginarLista(produtosFiltrados, paginaProdutos, itensPorPagina);
 
     const totalPaginas = Math.ceil(produtosFiltrados.length / itensPorPagina);
+
+    const resumoComanda = comandas.find(c => c.id === comandaAtual?.id);
+    const bloqueioFechamento = !resumoComanda || Number(resumoComanda.pendentes_entrega) !== 0 || itensComanda.some(item => (statusPedidos.find(s => s.id === item.id)?.status || item.status) !== 'entregue');
 
     const totalComanda = itensComanda.reduce((sum, item) => sum + (item.quantidade * item.preco_unitario), 0);
 
@@ -277,53 +303,47 @@ function Atendente() {
         };
     };
 
-    const getIcon = (produto) => {
-        if (produto.categoria === 'Lanche') return <FiCoffee size={18} />;
-        if (produto.categoria === 'Bebida') return <FiDollarSign size={18} />;
-        return <FiPackage size={18} />;
-    };
-
     const PaginacaoProdutos = () => {
         if (totalPaginas <= 1) return null;
         return (
-            <div className="pagination pagination-produtos">
-                <button
+            <Pagination className="pagination pagination-produtos">
+                <Button
                     className="btn btn-secondary"
                     onClick={() => setPaginaProdutos(p => Math.max(1, p - 1))}
                     disabled={paginaProdutos <= 1}
                 >
                     <FiChevronLeft size={16} />
-                </button>
+                </Button>
                 <span>Página {paginaProdutos} de {totalPaginas}</span>
-                <button
+                <Button
                     className="btn btn-secondary"
                     onClick={() => setPaginaProdutos(p => Math.min(totalPaginas, p + 1))}
                     disabled={paginaProdutos >= totalPaginas}
                 >
                     <FiChevronRight size={16} />
-                </button>
-            </div>
+                </Button>
+            </Pagination>
         );
     };
 
     if (loadingInicial) {
         return (
             <div className="skeleton-container">
-                <div className="page-header">
+                <PageHeader className="page-header">
                     <div>
                         <h1>Mesas e Comandas</h1>
                         <p className="text-muted">Gerencie comandas e pedidos</p>
                     </div>
-                </div>
+                </PageHeader>
                 <div className="atendente-grid">
-                    <div className="card">
-                        <div className="skeleton-card" style={{ height: 60, minHeight: 60 }}></div>
-                        <div className="skeleton-card" style={{ height: 50, minHeight: 50 }}></div>
-                        <div className="skeleton-card" style={{ height: 300, minHeight: 300 }}></div>
-                    </div>
-                    <div className="card">
-                        <div className="skeleton-card" style={{ height: 400, minHeight: 400 }}></div>
-                    </div>
+                    <Card className="card">
+                        <Skeleton height={60}/>
+                        <SkeletonFilters/>
+                        <div className="imp-sk-stack"><SkeletonCard kind="detail"/><SkeletonCard kind="detail"/></div>
+                    </Card>
+                    <Card className="card">
+                        <div className="imp-sk-stack"><SkeletonCard kind="detail"/><SkeletonTable columns={4} rows={4}/></div>
+                    </Card>
                 </div>
             </div>
         );
@@ -331,17 +351,17 @@ function Atendente() {
 
     return (
         <>
-            <ToastContainer position="top-right" autoClose={3000} theme="dark" />
 
-            <div className="page-header">
+            <PageHeader className="page-header">
                 <div>
                     <h1>Mesas e Comandas</h1>
                     <p className="text-muted">Gerencie comandas e pedidos</p>
                 </div>
-            </div>
+            </PageHeader>
 
-            <div className="atendente-grid">
-                <div className="card comandas-list">
+            <div className="op-resumo">{[['todas','Abertas',comandas.length],['preparo','Em preparo',comandas.filter(c => Number(c.preparo)>0).length],['prontos','Prontas para entrega',comandas.filter(c => Number(c.prontos)>0).length]].map(([id,label,total]) => <button key={id} className={filtro===id?'active':''} onClick={() => setFiltro(id)}><strong>{total}</strong><span>{label}</span></button>)}</div>
+            <div className="atendente-grid op-atendente">
+                <Card className="card comandas-list">
                     <h2>
                         <FiClipboard size={20} />
                         Comandas Abertas
@@ -350,6 +370,8 @@ function Atendente() {
                         <div className="comanda-inputs">
                             <input
                                 type="number"
+                                min="1"
+                                step="1"
                                 placeholder="Número"
                                 value={numeroMesa}
                                 onChange={(e) => setNumeroMesa(e.target.value)}
@@ -360,24 +382,25 @@ function Atendente() {
                                 value={nomeCliente}
                                 onChange={(e) => setNomeCliente(e.target.value)}
                             />
-                            <button 
-                                className="btn btn-primary" 
+                            <Button 
+                                className="btn btn-success" 
                                 onClick={criarComanda} 
-                                disabled={loadingAcao}
+                                disabled={loadingAcao || !Number.isSafeInteger(Number(numeroMesa)) || Number(numeroMesa) <= 0 || !nomeCliente.trim()}
                             >
                                 <FiPlus size={16} />
                                 Adicionar
-                            </button>
+                            </Button>
                         </div>
                     </div>
 
-                    {comandas.length === 0 ? (
+                    <input className="op-busca" placeholder="Buscar mesa ou cliente" value={buscaMesa} onChange={e => setBuscaMesa(e.target.value)} />
+                    {comandasFiltradas.length === 0 ? (
                         <p className="text-muted">Nenhuma comanda aberta</p>
                     ) : (
-                        comandas.map(comanda => (
+                        comandasFiltradas.map(comanda => (
                             <div
                                 key={comanda.id}
-                                className={`comanda-item ${comandaAtual?.id === comanda.id ? 'active' : ''}`}
+                                className={`comanda-item ${comandaAtual?.id === comanda.id ? 'active' : ''} ${Number(comanda.alertas)>0 ? 'op-alerta' : Number(comanda.prontos)>0 ? 'op-pronto' : ''}`}
                                 onClick={async () => {
                                     setComandaAtual(comanda);
                                     setPaginaProdutos(1);
@@ -389,6 +412,10 @@ function Atendente() {
                                 <div>
                                     <strong>Mesa {comanda.numero_mesa}</strong>
                                     {comanda.nome_cliente && <span> - {comanda.nome_cliente}</span>}
+                                    {Number(comanda.alertas)>0 && <FiAlertCircle className="op-alerta-icone" aria-label="Alerta ativo" />}
+                                    <small className="op-meta">Aberta por {comanda.aberto_por_nome || 'Não registrado'}</small><small className="op-meta">{Number(comanda.itens || 0)} itens · {formatarTempo(comanda.created_at)}</small>
+                                    {Number(comanda.alertas)>0 && <small className="op-alerta-label">{comanda.alertas} pedido(s) com alerta</small>}
+                                    {Number(comanda.prontos)>0 && <small className="op-pronto-label">{comanda.prontos} pronto(s) para entrega</small>}
                                 </div>
                                 <span className="comanda-total">
                                     R$ {parseFloat(comanda.total).toFixed(2)}
@@ -396,30 +423,34 @@ function Atendente() {
                             </div>
                         ))
                     )}
-                </div>
+                </Card>
 
-                <div className="card comanda-detalhes">
+                <Card className="card comanda-detalhes">
                     {!mostrarProdutos ? (
-                        <div className="empty-state">
+                        <EmptyState className="empty-state">
                             <FiClipboard size={48} />
                             <h3>Selecione uma comanda</h3>
                             <p className="text-muted">ou crie uma nova para começar</p>
-                        </div>
+                        </EmptyState>
                     ) : (
                         <>
                             <div className="comanda-header">
-                                <h2>Mesa {comandaAtual?.numero_mesa}</h2>
-                                <button 
+                                <div className="ca-identidade"><small>Comanda aberta</small><h2>Mesa {comandaAtual?.numero_mesa}</h2><span>{comandaAtual?.nome_cliente}</span></div>
+                                <Button 
                                     className="btn btn-danger" 
                                     onClick={fecharComanda} 
-                                    disabled={loadingAcao}
+                                    disabled={loadingAcao || bloqueioFechamento}
                                 >
                                     <FiX size={16} />
                                     Fechar Comanda
-                                </button>
+                                </Button>
                             </div>
                             
-                            <div className="search-box">
+                            {bloqueioFechamento && <p className="ca-aviso"><FiAlertCircle size={14} /> Aguarde a entrega de todos os pedidos para fechar a comanda.</p>}
+                            <section className="ca-catalogo">
+                            <h3>Adicionar produtos</h3>
+                            <div className="ca-filtros">
+                            <SearchBox className="search-box">
                                 <FiSearch size={20} className="search-icon" />
                                 <input
                                     type="text"
@@ -430,11 +461,13 @@ function Atendente() {
                                         setPaginaProdutos(1);
                                     }}
                                 />
-                            </div>
+                            </SearchBox>
 
+                            <select className="op-categoria" aria-label="Categoria" value={categoria} onChange={e => {setCategoria(e.target.value);setPaginaProdutos(1);}}><option value="">Todas as categorias</option>{[...new Set(produtos.map(p => p.categoria).filter(Boolean))].sort().map(c => <option key={c}>{c}</option>)}</select>
+                            </div>
                             <div className="produtos-grid">
                                 {produtosPaginados.map(produto => (
-                                    <button
+                                    <Button
                                         key={produto.id}
                                         className="btn produto-btn"
                                         onClick={() => abrirModal(produto)}
@@ -444,7 +477,7 @@ function Atendente() {
                                         <span className="produto-btn-preco">
                                             R$ {parseFloat(produto.preco_venda).toFixed(2)}
                                         </span>
-                                    </button>
+                                    </Button>
                                 ))}
                             </div>
 
@@ -456,11 +489,13 @@ function Atendente() {
                                 </p>
                             )}
 
-                            <h3>Itens da Comanda</h3>
+                            </section>
+                            <section className="ca-itens">
+                            <div className="ca-titulo"><h3>Itens da comanda</h3><span>{itensComanda.length} registros</span></div>
                             {itensComanda.length === 0 ? (
                                 <p className="text-muted">Nenhum item adicionado</p>
                             ) : (
-                                <div className="table-responsive">
+                                <DataTable className="table-responsive ca-tabela">
                                     <table>
                                         <thead>
                                             <tr>
@@ -476,43 +511,45 @@ function Atendente() {
                                         <tbody>
                                             {itensComanda.map(item => {
                                                 const statusPedido = statusPedidos.find(s => s.id === item.id);
-                                                const statusAtual = statusPedido?.status || 'pendente';
+                                                const statusAtual = statusPedido?.status || item.status || 'pendente';
+                                                const alertaAtivo = statusAtual !== 'entregue' && Number(statusPedido?.alerta_ativo ?? item.alerta_ativo) === 1;
                                                 const statusConfig = getStatusConfig(statusAtual);
                                                 const StatusIcon = statusConfig.icon;
                                                 
                                                 return (
-                                                    <tr key={item.id}>
-                                                        <td>{item.produto_nome}</td>
-                                                        <td>{item.quantidade}</td>
-                                                        <td>R$ {parseFloat(item.preco_unitario).toFixed(2)}</td>
-                                                        <td>R$ {(item.quantidade * item.preco_unitario).toFixed(2)}</td>
-                                                        <td>
+                                                    <tr key={item.id} className={alertaAtivo ? "op-pedido-alerta" : ""}>
+                                                        <td data-label="Produto">{item.produto_nome}<small className="op-meta">Adicionado por {item.criado_por_nome || 'Não registrado'}</small></td>
+                                                        <td data-label="Quantidade">{item.quantidade}</td>
+                                                        <td data-label="Preço unitário">R$ {parseFloat(item.preco_unitario).toFixed(2)}</td>
+                                                        <td data-label="Subtotal">R$ {(item.quantidade * item.preco_unitario).toFixed(2)}</td>
+                                                        <td data-label="Status">
                                                             <span className="status-badge" style={{ color: statusConfig.cor }}>
                                                                 <StatusIcon size={14} />
                                                                 {statusConfig.label}
-                                                            </span>
+                                                                {alertaAtivo && <FiAlertCircle className="op-alerta-icone" aria-label="Pedido com alerta" title="Pedido com alerta" />}
+                                                            </span>{statusAtual !== 'pendente' && <small className="op-meta">{statusPedido?.[`${statusAtual}_por_nome`] || item[`${statusAtual}_por_nome`] || 'Não registrado'}</small>}
                                                         </td>
-                                                        <td>{item.observacao || '-'}</td>
-                                                        <td>
+                                                        <td data-label="Observação">{item.observacao || '-'}</td>
+                                                        <td data-label="Ações">
                                                             <div className="acoes-comanda">
                                                                 {statusAtual === 'pronto' && (
-                                                                    <button 
+                                                                    <IconButton 
                                                                         className="btn-icon btn-success" 
                                                                         onClick={() => marcarEntregue(item.id)}
                                                                         disabled={loadingAcao}
                                                                         title="Marcar como entregue"
                                                                     >
                                                                         <FiCheckCircle size={14} />
-                                                                    </button>
+                                                                    </IconButton>
                                                                 )}
-                                                                <button 
+                                                                <IconButton 
                                                                     className="btn-icon btn-delete" 
                                                                     onClick={() => removerItem(item.id)}
                                                                     disabled={loadingAcao}
                                                                     title="Remover"
                                                                 >
                                                                     <FiTrash2 size={16} />
-                                                                </button>
+                                                                </IconButton>
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -520,120 +557,29 @@ function Atendente() {
                                             })}
                                         </tbody>
                                     </table>
-                                </div>
+                                </DataTable>
                             )}
 
-                            <hr />
+                            </section>
                             <div className="comanda-total-footer">
-                                <h3>Total: R$ {totalComanda.toFixed(2)}</h3>
+                                <span>Total da comanda</span>
+                                <strong>{totalComanda.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong>
                             </div>
                         </>
                     )}
-                </div>
+                </Card>
             </div>
 
             {modalAberto && produtoSelecionado && (
-                <div className="modal-overlay" onClick={fecharModal}>
-                    <div className="modal" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <h3>
-                                <FiShoppingBag size={18} />
-                                {produtoSelecionado.nome}
-                            </h3>
-                            <button className="modal-close" onClick={fecharModal}>
-                                <FiX size={20} />
-                            </button>
-                        </div>
-                        <div className="modal-body">
-                            <p className="produto-preco-modal">
-                                Preço: R$ {parseFloat(produtoSelecionado.preco_venda).toFixed(2)}
-                            </p>
-                            
-                            <div className="form-group">
-                                <label>Quantidade</label>
-                                <input
-                                    type="number"
-                                    step="0.01"
-                                    value={quantidade}
-                                    onChange={(e) => setQuantidade(e.target.value)}
-                                    min="0.01"
-                                    autoFocus
-                                />
-                            </div>
-
-                            <div className="form-group">
-                                <label>Observação (opcional)</label>
-                                <textarea
-                                    value={observacao}
-                                    onChange={(e) => setObservacao(e.target.value)}
-                                    placeholder="Ex: sem cebola, bem passado..."
-                                    rows={2}
-                                />
-                            </div>
-                        </div>
-                        <div className="modal-footer">
-                            <button className="btn btn-secondary" onClick={fecharModal}>Cancelar</button>
-                            <button className="btn btn-primary" onClick={confirmarAdicionarItem} disabled={loadingAcao}>
-                                <FiPlus size={16} />
-                                Adicionar
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <AdicionarItemModal confirmarAdicionarItem={confirmarAdicionarItem} fecharModal={fecharModal} loadingAcao={loadingAcao} observacao={observacao} produtoSelecionado={produtoSelecionado} quantidade={quantidade} setObservacao={setObservacao} setQuantidade={setQuantidade} />
             )}
 
             {modalConfirmacao && (
-                <div className="modal-overlay" onClick={() => setModalConfirmacao(null)}>
-                    <div className="modal" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <h3>Confirmar</h3>
-                            <button className="modal-close" onClick={() => setModalConfirmacao(null)}>
-                                <FiX size={20} />
-                            </button>
-                        </div>
-                        <div className="modal-body">
-                            <FiAlertCircle size={32} className="modal-icon-warning" />
-                            <p>Remover este item da comanda?</p>
-                        </div>
-                        <div className="modal-footer">
-                            <button className="btn btn-secondary" onClick={() => setModalConfirmacao(null)}>
-                                Cancelar
-                            </button>
-                            <button className="btn btn-danger" onClick={confirmarRemocao} disabled={loadingAcao}>
-                                <FiTrash2 size={16} />
-                                Remover
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <RemoverItemModal confirmarRemocao={confirmarRemocao} loadingAcao={loadingAcao} setModalConfirmacao={setModalConfirmacao} />
             )}
 
             {modalFecharComanda && comandaAtual && (
-                <div className="modal-overlay" onClick={() => setModalFecharComanda(false)}>
-                    <div className="modal" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <h3>Fechar Comanda</h3>
-                            <button className="modal-close" onClick={() => setModalFecharComanda(false)}>
-                                <FiX size={20} />
-                            </button>
-                        </div>
-                        <div className="modal-body">
-                            <FiAlertCircle size={32} className="modal-icon-warning" />
-                            <p>Tem certeza que deseja fechar a comanda da <strong>Mesa {comandaAtual.numero_mesa}</strong>?</p>
-                            <p className="text-muted">Total: R$ {totalComanda.toFixed(2)}</p>
-                            <p className="text-muted">Esta ação não pode ser desfeita.</p>
-                        </div>
-                        <div className="modal-footer">
-                            <button className="btn btn-secondary" onClick={() => setModalFecharComanda(false)}>
-                                Cancelar
-                            </button>
-                            <button className="btn btn-danger" onClick={confirmarFecharComanda} disabled={loadingAcao}>
-                                <FiX size={16} />
-                                Fechar Comanda
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <FecharComandaModal comandaAtual={comandaAtual} confirmarFecharComanda={confirmarFecharComanda} loadingAcao={loadingAcao || bloqueioFechamento} setModalFecharComanda={setModalFecharComanda} totalComanda={totalComanda} />
             )}
         </>
     );

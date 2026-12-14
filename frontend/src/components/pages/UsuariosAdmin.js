@@ -1,13 +1,23 @@
+import DetalhesRegistroModal from '../modals/DetalhesRegistroModal';
+import '../../assets/css/DetalhesRegistros.css';
+import { SkeletonTable, SkeletonFilters } from '../ui/Skeleton';
+import '../../assets/css/AdminPainel.css';
+import { PERFIS } from '../../constants/perfis';
+import { adminService } from '../../services/dominios';
+import EditarUsuarioAdminModal from '../modals/UsuariosAdmin/EditarUsuarioAdminModal';
+import ExcluirUsuarioAdminModal from '../modals/UsuariosAdmin/ExcluirUsuarioAdminModal';
+import { Card, DataTable, IconButton, PageHeader, SearchBox } from '../ui';
 import React, { useState, useEffect } from 'react';
-import api from '../../services/api';
-import { FiUsers, FiUser, FiSearch, FiServer, FiAlertCircle, FiEdit2, FiTrash2, FiX } from 'react-icons/fi';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { FiEye, FiUsers, FiUser, FiSearch, FiServer, FiX } from 'react-icons/fi';
+import { toast } from 'react-toastify';
 
 function UsuariosAdmin() {
+    const [selecionado, setSelecionado] = useState(null);
     const [usuarios, setUsuarios] = useState([]);
     const [loading, setLoading] = useState(false);
     const [busca, setBusca] = useState('');
+    const [perfilFiltro, setPerfilFiltro] = useState('');
+    const [estFiltro, setEstFiltro] = useState('');
     const [modalEdicao, setModalEdicao] = useState(null);
     const [nome, setNome] = useState('');
     const [email, setEmail] = useState('');
@@ -16,12 +26,7 @@ function UsuariosAdmin() {
     const [senha, setSenha] = useState('');
     const [modalConfirmacao, setModalConfirmacao] = useState(null);
 
-    const perfis = [
-        { valor: 'atendente', label: 'Atendente' },
-        { valor: 'cozinha', label: 'Cozinha' },
-        { valor: 'gerente', label: 'Gerente' },
-        { valor: 'dono', label: 'Dono' }
-    ];
+    const perfis = PERFIS;
 
     useEffect(() => {
         carregarUsuarios();
@@ -30,7 +35,7 @@ function UsuariosAdmin() {
     const carregarUsuarios = async () => {
         setLoading(true);
         try {
-            const response = await api.get('/admin/usuarios/todos');
+            const response = await adminService.get('/admin/usuarios/todos');
             setUsuarios(response.data);
         } catch (error) {
             console.error('Erro ao carregar usuarios', error);
@@ -62,7 +67,8 @@ function UsuariosAdmin() {
             if (alterarSenha && senha) {
                 dados.senha = senha;
             }
-            await api.put(`/admin/usuarios/${modalEdicao.id}`, dados);
+            await adminService.put(`/admin/usuarios/${modalEdicao.id}`, dados);
+            setSelecionado(v=>v && v.id === modalEdicao.id ? {...v,nome:dados.nome,email:dados.email,perfil:dados.perfil} : v);
             toast.success('Usuário atualizado com sucesso');
             setModalEdicao(null);
             carregarUsuarios();
@@ -82,7 +88,8 @@ function UsuariosAdmin() {
     const confirmarExclusao = async () => {
         if (!modalConfirmacao) return;
         try {
-            await api.delete(`/admin/usuarios/${modalConfirmacao.id}`);
+            await adminService.delete(`/admin/usuarios/${modalConfirmacao.id}`);
+            setSelecionado(null);
             toast.success('Usuário excluído com sucesso');
             carregarUsuarios();
         } catch (error) {
@@ -104,33 +111,32 @@ function UsuariosAdmin() {
         setBusca('');
     };
 
-    const usuariosFiltrados = usuarios.filter(u =>
+    const usuariosFiltrados = usuarios.filter(u => (!perfilFiltro || u.perfil === perfilFiltro) && (!estFiltro || u.estabelecimento_nome === estFiltro) && (
         u.nome.toLowerCase().includes(busca.toLowerCase()) ||
         u.email.toLowerCase().includes(busca.toLowerCase()) ||
         (u.estabelecimento_nome && u.estabelecimento_nome.toLowerCase().includes(busca.toLowerCase()))
-    );
+    ));
 
 
     return (
         <>
-            <ToastContainer position="top-right" autoClose={3000} theme="dark" />
 
-            <div className="page-header">
+            <PageHeader className="page-header">
                 <div>
                     <h1>Usuários do Sistema</h1>
                     <p className="text-muted">Visualize todos os usuários organizados por estabelecimento</p>
                 </div>
-            </div>
+            </PageHeader>
 
-<div className="card">
+<Card className="card">
     {loading ? (
         <div className="skeleton-container">
-            <div className="skeleton-card" style={{ height: 50, minHeight: 50 }}></div>
-            <div className="skeleton-table"></div>
+            <SkeletonFilters/>
+            <SkeletonTable/>
         </div>
     ) : (
         <>
-            <div className="search-box">
+            <SearchBox className="search-box">
                 <FiSearch size={20} className="search-icon" />
                 <input
                     type="text"
@@ -143,8 +149,8 @@ function UsuariosAdmin() {
                         <FiX size={18} />
                     </button>
                 )}
-            </div>
-            <div className="table-responsive">
+            </SearchBox><div className="ap-filtros" style={{marginBottom:12}}><label>Perfil<select value={perfilFiltro} onChange={e=>setPerfilFiltro(e.target.value)}><option value="">Todos</option>{[...new Set(usuarios.map(e=>e.perfil).filter(Boolean))].sort().map(v=><option key={v}>{v}</option>)}</select></label><label>Estabelecimento<select value={estFiltro} onChange={e=>setEstFiltro(e.target.value)}><option value="">Todos</option>{[...new Set(usuarios.map(e=>e.estabelecimento_nome).filter(Boolean))].sort().map(v=><option key={v}>{v}</option>)}</select></label><button className="btn btn-secondary" onClick={()=>{setBusca('');setPerfilFiltro('');setEstFiltro('');}}>Limpar filtros</button></div>
+            <DataTable className="table-responsive">
                 <table>
 
                         <thead>
@@ -158,7 +164,7 @@ function UsuariosAdmin() {
                         </thead>
                         <tbody>
                             {usuariosFiltrados.map((user) => (
-                                <tr key={user.id}>
+                                <tr key={user.id} className="imp-detail-row" onClick={() => setSelecionado(user)}>
                                     <td>
                                         <div className="produto-info">
                                             <span className="produto-icon"><FiUser size={18} /></span>
@@ -185,22 +191,7 @@ function UsuariosAdmin() {
                                         </span>
                                     </td>
                                     <td>
-                                        <div className="acoes">
-                                            <button 
-                                                className="btn-icon btn-edit" 
-                                                onClick={() => handleEditar(user)}
-                                                title="Editar"
-                                            >
-                                                <FiEdit2 size={16} />
-                                            </button>
-                                            <button 
-                                                className="btn-icon btn-delete" 
-                                                onClick={() => handleDelete(user.id)}
-                                                title="Excluir"
-                                            >
-                                                <FiTrash2 size={16} />
-                                            </button>
-                                        </div>
+                                        <div className="acoes"><IconButton className="btn-icon imp-detail-eye" title="Ver detalhes" onClick={event => { event.stopPropagation(); setSelecionado(user); }}><FiEye size={18}/></IconButton></div>
                                     </td>
                                 </tr>
                             ))}
@@ -214,96 +205,21 @@ function UsuariosAdmin() {
                             )}
                         </tbody>
                 </table>
-            </div>
+            </DataTable>
         </>
     )}
-</div>
+</Card>
+            {selecionado && <DetalhesRegistroModal titulo="Detalhes do usuário" nome={selecionado.nome} campos={[['Nome',selecionado.nome],['E-mail',selecionado.email],['Perfil',perfis.find(p=>p.valor===selecionado.perfil)?.label || selecionado.perfil],['Estabelecimento',selecionado.estabelecimento_nome || 'Sem estabelecimento'],['Cadastro',selecionado.created_at ? new Date(selecionado.created_at).toLocaleDateString('pt-BR') : 'Não informado']]} onClose={()=>setSelecionado(null)} onEditar={true ? ()=>handleEditar(selecionado) : undefined} onExcluir={true ? ()=>handleDelete(selecionado.id) : undefined} />}
             {modalEdicao && (
-                <div className="modal-overlay" onClick={() => setModalEdicao(null)}>
-                    <div className="modal" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <h3>Editar Usuário</h3>
-                            <button className="modal-close" onClick={() => setModalEdicao(null)}>
-                                <FiX size={20} />
-                            </button>
-                        </div>
-                        <div className="modal-body">
-                            <form onSubmit={handleSubmitEdicao}>
-                                <div className="form-group">
-                                    <label>Nome</label>
-                                    <input type="text" value={nome} onChange={(e) => setNome(e.target.value)} required />
-                                </div>
-                                <div className="form-group">
-                                    <label>Email</label>
-                                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-                                </div>
-                                <div className="form-group">
-                                    <label>Perfil</label>
-                                    <select value={perfil} onChange={(e) => setPerfil(e.target.value)}>
-                                        {perfis.map(p => (
-                                            <option key={p.valor} value={p.valor}>{p.label}</option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="form-group">
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                                        <input
-                                            type="checkbox"
-                                            checked={alterarSenha}
-                                            onChange={(e) => {
-                                                setAlterarSenha(e.target.checked);
-                                                if (!e.target.checked) setSenha('');
-                                            }}
-                                            style={{ width: 'auto' }}
-                                        />
-                                        <label style={{ margin: 0 }}>Alterar senha</label>
-                                    </div>
-                                    {alterarSenha && (
-                                        <input
-                                            type="password"
-                                            value={senha}
-                                            onChange={(e) => setSenha(e.target.value)}
-                                            placeholder="Digite a nova senha"
-                                            required={alterarSenha}
-                                        />
-                                    )}
-                                </div>
-                                <div style={{ display: 'flex', gap: 10 }}>
-                                    <button type="submit" className="btn btn-primary" disabled={loading}>
-                                        {loading ? 'Salvando...' : 'Atualizar'}
-                                    </button>
-                                    <button type="button" className="btn btn-secondary" onClick={() => setModalEdicao(null)}>
-                                        Cancelar
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
+                <EditarUsuarioAdminModal alterarSenha={alterarSenha} email={email} handleSubmitEdicao={handleSubmitEdicao} loading={loading} nome={nome} perfil={perfil} perfis={perfis} senha={senha} setAlterarSenha={setAlterarSenha} setEmail={setEmail} setModalEdicao={setModalEdicao} setNome={setNome} setPerfil={setPerfil} setSenha={setSenha} />
             )}
 
-            {modalConfirmacao && (
-                <div className="modal-overlay">
-                    <div className="modal">
-                        <div className="modal-header">
-                            <h3>Confirmar Exclusão</h3>
-                            <button className="modal-close" onClick={() => setModalConfirmacao(null)}>
-                                <FiX size={20} />
-                            </button>
-                        </div>
-                        <div className="modal-body">
-                            <FiAlertCircle size={32} className="modal-icon-warning" />
-                            <p>Tem certeza que deseja excluir o usuário <strong>"{modalConfirmacao.nome}"</strong> do estabelecimento <strong>"{modalConfirmacao.estabelecimento}"</strong>?</p>
-                            <p className="text-muted" style={{ fontSize: 12 }}>Esta ação não pode ser desfeita.</p>
-                        </div>
-                        <div className="modal-footer">
-                            <button className="btn btn-secondary" onClick={() => setModalConfirmacao(null)}>Cancelar</button>
-                            <button className="btn btn-danger" onClick={confirmarExclusao}><FiTrash2 size={16} /> Excluir</button>
-                        </div>
-                    </div>
-                </div>
+            
+            
+        {modalConfirmacao && (
+                <ExcluirUsuarioAdminModal confirmarExclusao={confirmarExclusao} modalConfirmacao={modalConfirmacao} setModalConfirmacao={setModalConfirmacao} />
             )}
-        </>
+</>
     );
 }
 

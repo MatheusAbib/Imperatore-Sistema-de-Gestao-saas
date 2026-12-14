@@ -21,8 +21,10 @@ const {
 
 const router = express.Router();
 
-router.use(autenticar);
+router.use(autenticar, autenticar.permitir('admin'));
 
+router.get('/painel', require('../controllers/adminPainelController').painel);
+router.get('/monitoramento', require('../controllers/monitoramentoController').monitoramento);
 router.get('/stats', getStats);
 router.get('/estabelecimentos', listarEstabelecimentos);
 router.post('/estabelecimentos', criarEstabelecimento);

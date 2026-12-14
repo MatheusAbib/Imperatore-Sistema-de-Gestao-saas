@@ -10,7 +10,7 @@ const {
 
 const router = express.Router();
 
-router.use(autenticar);
+router.use(autenticar, autenticar.permitir('dono', 'gerente', 'atendente', 'cozinha'));
 
 router.post('/', criarNotificacao);
 router.get('/', listarNotificacoes);

@@ -7,6 +7,7 @@ const {
     adicionarItem,
     removerItem,
     listarPedidosCozinha,
+    atualizarStatusGrupo,
     atualizarStatusPedido,
     fecharComanda,
     listarStatusPedidos,
@@ -20,23 +21,24 @@ const {
 
 const router = express.Router();
 
-router.use(autenticar);
 
-router.post('/comandas', criarComanda);
-router.get('/comandas', listarComandas);
-router.get('/comandas/finalizadas', listarComandasFinalizadas);
-router.get('/comandas/:id/itens', listarItensComanda);
-router.get('/comandas/:id/pedidos/status', listarStatusPedidos);
-router.post('/comandas/itens', adicionarItem);
-router.delete('/comandas/itens/:id', removerItem);
-router.get('/pedidos/cozinha', listarPedidosCozinha);
-router.get('/notificacoes', listarNotificacoes);
-router.get('/pedidos/notificacoes', listarNotificacoes);
-router.post('/notificacoes', criarNotificacao);
-router.put('/pedidos/:id/status', atualizarStatusPedido);
-router.put('/comandas/:id/fechar', fecharComanda);
-router.put('/notificacoes/:id/lida', marcarNotificacaoLida);
-router.put('/notificacoes/lidas', marcarTodasNotificacoesLidas);
-router.get('/comandas/finalizadas/:id/detalhes', listarDetalhesComandaFinalizada);
+
+router.post('/comandas', autenticar, autenticar.permitir('atendente'), criarComanda);
+router.get('/comandas', autenticar, autenticar.permitir('atendente'), listarComandas);
+router.get('/comandas/finalizadas', autenticar, autenticar.permitir('atendente'), listarComandasFinalizadas);
+router.get('/comandas/:id/itens', autenticar, autenticar.permitir('atendente'), listarItensComanda);
+router.get('/comandas/:id/pedidos/status', autenticar, autenticar.permitir('atendente'), listarStatusPedidos);
+router.post('/comandas/itens', autenticar, autenticar.permitir('atendente'), adicionarItem);
+router.delete('/comandas/itens/:id', autenticar, autenticar.permitir('atendente'), removerItem);
+router.get('/pedidos/cozinha', autenticar, autenticar.permitir('cozinha'), listarPedidosCozinha);
+router.get('/notificacoes', autenticar, autenticar.permitir('dono', 'gerente', 'atendente', 'cozinha'), listarNotificacoes);
+router.get('/pedidos/notificacoes', autenticar, autenticar.permitir('dono', 'gerente', 'atendente', 'cozinha'), listarNotificacoes);
+router.post('/notificacoes', autenticar, autenticar.permitir('dono', 'gerente', 'atendente', 'cozinha'), criarNotificacao);
+router.put('/pedidos/grupo/status', autenticar, autenticar.permitir('cozinha'), atualizarStatusGrupo);
+router.put('/pedidos/:id/status', autenticar, autenticar.permitir('atendente', 'cozinha'), atualizarStatusPedido);
+router.put('/comandas/:id/fechar', autenticar, autenticar.permitir('atendente'), fecharComanda);
+router.put('/notificacoes/:id/lida', autenticar, autenticar.permitir('dono', 'gerente', 'atendente', 'cozinha'), marcarNotificacaoLida);
+router.put('/notificacoes/lidas', autenticar, autenticar.permitir('dono', 'gerente', 'atendente', 'cozinha'), marcarTodasNotificacoesLidas);
+router.get('/comandas/finalizadas/:id/detalhes', autenticar, autenticar.permitir('atendente'), listarDetalhesComandaFinalizada);
 
 module.exports = router;

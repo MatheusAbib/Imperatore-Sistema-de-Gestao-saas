@@ -1,4 +1,5 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
+import { toast } from 'react-toastify';
 import api from '../services/api';
 
 const AuthContext = createContext();
@@ -13,11 +14,30 @@ export function AuthProvider({ children }) {
         
         if (token && usuarioSalvo) {
             api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-            setUsuario(JSON.parse(usuarioSalvo));
+            try { setUsuario(JSON.parse(usuarioSalvo)); } catch { localStorage.removeItem('token'); localStorage.removeItem('usuario'); delete api.defaults.headers.common.Authorization; }
         }
         setLoading(false);
     }, []);
 
+    useEffect(() => {
+        const encerrar = () => {
+            if (!localStorage.getItem('token')) return;
+            localStorage.removeItem('token');
+            localStorage.removeItem('usuario');
+            delete api.defaults.headers.common.Authorization;
+            setUsuario(null);
+            toast.warning('Sessão expirada. Entre novamente para continuar.', { toastId: 'sessao-expirada' });
+        };
+        const verificar = () => {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            try { const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); if (!payload.exp || payload.exp * 1000 <= Date.now()) encerrar(); } catch { encerrar(); }
+        };
+        window.addEventListener('sessaoExpirada', encerrar);
+        verificar();
+        const timer = setInterval(verificar, 1000);
+        return () => { clearInterval(timer); window.removeEventListener('sessaoExpirada', encerrar); };
+    }, []);
     const login = async (email, senha) => {
         setLoading(true);
         try {
@@ -27,6 +47,8 @@ export function AuthProvider({ children }) {
             localStorage.setItem('usuario', JSON.stringify(usuario));
             api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
             setUsuario(usuario);
+            toast.dismiss('sessao-expirada');
+            toast.success(`Login realizado com sucesso. Bem-vindo ao Imperatore, ${usuario.nome?.split(' ')[0] || 'usuário'}!`, { toastId: 'login-sucesso' });
             return { success: true };
         } catch (error) {
             return { success: false, error: error.response?.data?.mensagem || 'Erro ao fazer login' };
@@ -53,10 +75,13 @@ export function AuthProvider({ children }) {
     };
 
     const logout = () => {
+        if (!localStorage.getItem('token')) return;
         localStorage.removeItem('token');
         localStorage.removeItem('usuario');
         delete api.defaults.headers.common['Authorization'];
         setUsuario(null);
+        toast.dismiss('login-sucesso');
+        toast.success('Você saiu do sistema com sucesso.', { toastId: 'logout-sucesso' });
     };
 
     const pode = (permissao) => {

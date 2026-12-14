@@ -1,6 +1,11 @@
+import { Skeleton, SkeletonCard, SkeletonFilters } from '../ui/Skeleton';
+import { produtosService } from '../../services/dominios';
+import IngredientesProdutoModal from '../modals/Cardapio/IngredientesProdutoModal';
+import { Badge, Button, Card, EmptyState, FilterGroup, PageHeader, SearchBox } from '../ui';
 import React, { useState, useEffect } from 'react';
-import api from '../../services/api';
-import { FiSearch, FiCoffee, FiList, FiGrid, FiTag, FiDollarSign, FiX, FiInfo, FiPackage } from 'react-icons/fi';
+import { FiSearch, FiCoffee, FiList, FiGrid, FiTag, FiDollarSign, FiX, FiInfo } from 'react-icons/fi';
+
+const formatarPreco = valor => Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 function Cardapio() {
     const [produtos, setProdutos] = useState([]);
@@ -8,7 +13,7 @@ function Cardapio() {
     const [categoriaSelecionada, setCategoriaSelecionada] = useState('');
     const [categorias, setCategorias] = useState([]);
     const [visualizacao, setVisualizacao] = useState('grid');
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [modalAberto, setModalAberto] = useState(false);
     const [produtoSelecionado, setProdutoSelecionado] = useState(null);
     const [ingredientes, setIngredientes] = useState([]);
@@ -21,7 +26,7 @@ function Cardapio() {
     const carregarProdutos = async () => {
         setLoading(true);
         try {
-            const response = await api.get('/produtos');
+            const response = await produtosService.get('/produtos');
             setProdutos(response.data);
             const cats = [...new Set(response.data.map(p => p.categoria).filter(c => c))];
             setCategorias(cats);
@@ -42,7 +47,7 @@ function Cardapio() {
         setCarregandoIngredientes(true);
         
         try {
-            const response = await api.get(`/produtos/${produto.id}/ingredientes`);
+            const response = await produtosService.get(`/produtos/${produto.id}/ingredientes`);
             setIngredientes(response.data);
         } catch (error) {
             console.error('Erro ao carregar ingredientes', error);
@@ -73,61 +78,61 @@ function Cardapio() {
 
     if (loading) {
         return (
-            <div className="skeleton-container">
-                <div className="page-header">
+            <div className="skeleton-container menu-page">
+                <PageHeader className="page-header">
                     <div>
                         <h1>Cardápio</h1>
                         <p className="text-muted">Consulte produtos e preços do estabelecimento</p>
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
-                        <div className="skeleton-card" style={{ width: 40, height: 40, minHeight: 40 }}></div>
-                        <div className="skeleton-card" style={{ width: 40, height: 40, minHeight: 40 }}></div>
+                        <Skeleton height={40} width={40}/>
+                        <Skeleton height={40} width={40}/>
                     </div>
-                </div>
-                <div className="skeleton-card" style={{ height: 50, minHeight: 50 }}></div>
-                <div className="skeleton-card" style={{ height: 50, minHeight: 50 }}></div>
-                <div className="card">
+                </PageHeader>
+                <SkeletonFilters/>
+                <SkeletonFilters/>
+                <Card className="card">
                     <div className="skeleton-container">
-                        <div className="skeleton-card" style={{ height: 30, minHeight: 30, maxWidth: 150 }}></div>
+                        <Skeleton height={30}/>
                         <div className="cardapio-grid">
-                            <div className="skeleton-card" style={{ height: 120, minHeight: 120 }}></div>
-                            <div className="skeleton-card" style={{ height: 120, minHeight: 120 }}></div>
-                            <div className="skeleton-card" style={{ height: 120, minHeight: 120 }}></div>
-                            <div className="skeleton-card" style={{ height: 120, minHeight: 120 }}></div>
-                            <div className="skeleton-card" style={{ height: 120, minHeight: 120 }}></div>
-                            <div className="skeleton-card" style={{ height: 120, minHeight: 120 }}></div>
+                            <SkeletonCard kind="detail"/>
+                            <SkeletonCard kind="detail"/>
+                            <SkeletonCard kind="detail"/>
+                            <SkeletonCard kind="detail"/>
+                            <SkeletonCard kind="detail"/>
+                            <SkeletonCard kind="detail"/>
                         </div>
                     </div>
-                </div>
+                </Card>
             </div>
         );
     }
 
     return (
         <>
-            <div className="page-content">
-                <div className="page-header">
+            <div className="page-content menu-page">
+                <PageHeader className="page-header">
                     <div>
                         <h1>Cardápio</h1>
                         <p className="text-muted">Consulte produtos e preços do estabelecimento</p>
                     </div>
-                    <div className="view-toggle">
+                    <div className="view-toggle menu-view" role="group" aria-label="Visualização do cardápio">
                         <button 
-                            className={visualizacao === 'grid' ? 'btn btn-primary' : 'btn btn-secondary'}
+                            type="button" className="menu-view-button" aria-pressed={visualizacao === 'grid'} aria-label="Grade" title="Grade"
                             onClick={() => setVisualizacao('grid')}
                         >
                             <FiGrid size={18} />
                         </button>
                         <button 
-                            className={visualizacao === 'list' ? 'btn btn-primary' : 'btn btn-secondary'}
+                            type="button" className="menu-view-button" aria-pressed={visualizacao === 'list'} aria-label="Lista" title="Lista"
                             onClick={() => setVisualizacao('list')}
                         >
                             <FiList size={18} />
                         </button>
                     </div>
-                </div>
+                </PageHeader>
 
-                <div className="search-box">
+                <SearchBox className="search-box">
                     <FiSearch size={20} className="search-icon" />
                     <input
                         type="text"
@@ -144,10 +149,10 @@ function Cardapio() {
                             <FiX size={18} />
                         </button>
                     )}
-                </div>
+                </SearchBox>
 
                 {categorias.length > 0 && (
-                    <div className="filter-group">
+                    <FilterGroup className="filter-group">
                         <button
                             className={categoriaSelecionada === '' ? 'btn btn-primary' : 'btn btn-secondary'}
                             onClick={() => setCategoriaSelecionada('')}
@@ -163,10 +168,10 @@ function Cardapio() {
                                 {cat}
                             </button>
                         ))}
-                    </div>
+                    </FilterGroup>
                 )}
 
-                <div className="card">
+                <Card className="card">
                     <div className="cardapio-header">
                         <span className="produtos-count">{produtosFiltrados.length} produtos encontrados</span>
                     </div>
@@ -174,61 +179,16 @@ function Cardapio() {
                     {visualizacao === 'grid' ? (
                         <div className="cardapio-grid">
                             {produtosFiltrados.map(produto => (
-                                <div key={produto.id} className="cardapio-item" style={{ 
-                                    display: 'flex', 
-                                    flexDirection: 'column',
-                                    padding: '20px 18px',
-                                    minHeight: '200px'
-                                }}>
-                                    <div style={{
-                                        display: 'flex',
-                                        justifyContent: 'space-between',
-                                        alignItems: 'flex-start',
-                                        marginBottom: 8
-                                    }}>
-                                        <h3 style={{ 
-                                            fontSize: 18, 
-                                            margin: 0,
-                                            flex: 1,
-                                            marginRight: 10
-                                        }}>
-                                            {produto.nome}
-                                        </h3>
-                                        {produto.categoria && (
-                                            <span className="badge" style={{ flexShrink: 0 }}>
-                                                {produto.categoria}
-                                            </span>
-                                        )}
+                                <div key={produto.id} className="cardapio-item" onClick={() => abrirModalIngredientes(produto)}>
+                                    <div className="menu-product-heading">
+                                        {produto.categoria && <Badge className="badge">{produto.categoria}</Badge>}
+                                        <h3>{produto.nome}</h3>
                                     </div>
-                                    
-                                    <div style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        marginTop: 'auto',
-                                        paddingTop: 12,
-                                        borderTop: '1px solid var(--border-color)'
-                                    }}>
-                                        <p className="cardapio-preco" style={{ 
-                                            margin: 0,
-                                            fontSize: 24
-                                        }}>
-                                            R$ {parseFloat(produto.preco_venda).toFixed(2)}
-                                        </p>
-                                        <button
-                                            className="btn btn-primary"
-                                            style={{ 
-                                                padding: '8px 16px',
-                                                fontSize: 13,
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                gap: 6
-                                            }}
-                                            onClick={() => abrirModalIngredientes(produto)}
-                                        >
-                                            <FiInfo size={15} />
-                                            Ingredientes
-                                        </button>
+                                    <div className="menu-product-actions">
+                                        <p className="cardapio-preco">{formatarPreco(produto.preco_venda)}</p>
+                                        <Button className="btn menu-ingredients" onClick={event => { event.stopPropagation(); abrirModalIngredientes(produto); }}>
+                                            <FiInfo size={15} /> Ingredientes
+                                        </Button>
                                     </div>
                                 </div>
                             ))}
@@ -236,28 +196,27 @@ function Cardapio() {
                     ) : (
                         <div className="cardapio-list">
                             {produtosFiltrados.map(produto => (
-                                <div key={produto.id} className="cardapio-list-item">
+                                <div key={produto.id} className="cardapio-list-item" onClick={() => abrirModalIngredientes(produto)}>
                                     <div className="cardapio-list-info">
                                         <span className="cardapio-list-icon">{getIcon(produto)}</span>
                                         <div>
                                             <h4>{produto.nome}</h4>
                                             {produto.categoria && (
-                                                <span className="badge">{produto.categoria}</span>
+                                                <Badge className="badge">{produto.categoria}</Badge>
                                             )}
                                         </div>
                                     </div>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                                    <div className="menu-list-actions">
                                         <p className="cardapio-list-preco">
-                                            R$ {parseFloat(produto.preco_venda).toFixed(2)}
+                                            {formatarPreco(produto.preco_venda)}
                                         </p>
-                                        <button
-                                            className="btn btn-primary"
-                                            style={{ display: 'flex', alignItems: 'center', gap: 6 }}
+                                        <Button
+                                            className="btn menu-ingredients"
                                             onClick={() => abrirModalIngredientes(produto)}
                                         >
                                             <FiInfo size={16} />
                                             Ingredientes
-                                        </button>
+                                        </Button>
                                     </div>
                                 </div>
                             ))}
@@ -265,82 +224,21 @@ function Cardapio() {
                     )}
 
                     {produtosFiltrados.length === 0 && (
-                        <div className="empty-state">
+                        <EmptyState className="empty-state">
                             <FiSearch size={48} />
                             <h3>Nenhum produto encontrado</h3>
                             <p className="text-muted">Tente ajustar sua busca ou categoria</p>
-                        </div>
+                        </EmptyState>
                     )}
-                </div>
+                </Card>
             </div>
 
             {modalAberto && (
-                <div className="modal-overlay" onClick={fecharModal}>
-                    <div className="modal" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <h3>{produtoSelecionado?.nome}</h3>
-                            <button className="modal-close" onClick={fecharModal}>
-                                <FiX size={24} />
-                            </button>
-                        </div>
-                        <div className="modal-body">
-                            {produtoSelecionado?.categoria && (
-                                <span className="badge" style={{ display: 'inline-block', marginBottom: 12 }}>
-                                    {produtoSelecionado.categoria}
-                                </span>
-                            )}
-                            <p style={{ fontSize: 18, fontWeight: 700, color: 'var(--green-hover)', marginBottom: 16 }}>
-                                Preço: R$ {parseFloat(produtoSelecionado?.preco_venda || 0).toFixed(2)}
-                            </p>
-                            
-                            <div style={{ marginTop: 20 }}>
-                                <h4 style={{ fontSize: 16, color: 'var(--text-secondary)', marginBottom: 12, paddingBottom: 8, borderBottom: '2px solid var(--border-color)' }}>
-                                    Ingredientes
-                                </h4>
-                                {carregandoIngredientes ? (
-                                    <div className="skeleton-container">
-                                        <div className="skeleton-card" style={{ height: 30, minHeight: 30 }}></div>
-                                        <div className="skeleton-card" style={{ height: 30, minHeight: 30 }}></div>
-                                        <div className="skeleton-card" style={{ height: 30, minHeight: 30 }}></div>
-                                    </div>
-                                ) : ingredientes.length > 0 ? (
-                                    <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                                        {ingredientes.map(ing => (
-                                            <li key={ing.id} style={{ 
-                                                display: 'flex', 
-                                                justifyContent: 'space-between', 
-                                                alignItems: 'center', 
-                                                padding: '10px 0', 
-                                                borderBottom: '1px solid var(--border-color)'
-                                            }}>
-                                                <span style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{ing.nome}</span>
-                                                <span style={{ 
-                                                    color: 'var(--text-muted)', 
-                                                    fontSize: 14, 
-                                                    background: 'var(--bg-hover)', 
-                                                    padding: '2px 10px', 
-                                                    borderRadius: 12 
-                                                }}>
-                                                    {ing.quantidade} {ing.unidade_uso || ing.unidade}
-                                                </span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                ) : (
-                                    <p className="text-muted">Este produto não possui ingredientes cadastrados.</p>
-                                )}
-                            </div>
-                        </div>
-                        <div className="modal-footer">
-                            <button className="btn btn-secondary" onClick={fecharModal}>
-                                Fechar
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <IngredientesProdutoModal carregandoIngredientes={carregandoIngredientes} fecharModal={fecharModal} ingredientes={ingredientes} produtoSelecionado={produtoSelecionado} />
             )}
         </>
     );
 }
 
 export default Cardapio;
+

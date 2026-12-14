@@ -1,0 +1,189 @@
+.op-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;color:var(--text-secondary);font-size:12px}.op-cozinha{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:14px}.op-cozinha .card-cozinha{padding:14px;background:var(--bg-body);border-top:3px solid #b88b4a}.op-cozinha .card-cozinha:nth-child(2){border-top-color:#5a7a8c}.op-cozinha .card-cozinha:nth-child(3){border-top-color:#56805c}.op-cozinha .pedido-card{padding:14px;box-shadow:none}.op-cozinha .pedido-card-header,.op-cozinha .pedido-card-footer{flex-wrap:wrap;gap:8px}.op-cozinha .pedido-card-obs{display:block;color:#95492f;font-size:13px}.op-cozinha .pedido-card-footer .btn{min-height:40px}.op-cozinha .pedidos-scroll{max-height:65dvh}.op-compacto .pedido-card{padding:8px;margin-bottom:6px}.op-resumo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}.op-resumo button{display:grid;gap:6px;text-align:left;padding:14px;border:1px solid var(--border-color);border-radius:9px;background:var(--bg-card);color:var(--text-secondary);cursor:pointer;font:inherit}.op-resumo button.active{border-color:var(--primary);background:#b85a3a0a}.op-resumo strong{font-size:24px;color:var(--text-primary)}.op-resumo span{font-size:12px}.op-busca,.op-categoria{width:100%;margin-bottom:12px}.op-atendente .comanda-item{gap:10px;align-items:center;border-radius:8px}.op-meta,.op-pronto-label{display:block;font-size:11px;margin-top:5px;color:var(--text-secondary)}.op-pronto-label{color:#56805c;font-weight:600}.op-atendente .op-pronto{border-left:3px solid #56805c}.container .notificacao-item-dropdown.op-nao-lida{background:#b85a3a0b;border-left:3px solid #b85a3a}.container .notificacao-item-dropdown.op-lida{border-left:3px solid transparent}.container .op-lida .imp-notification-symbol{color:#81766f;background:transparent;border-color:#ded8d2}.notificacoes-btn:disabled{opacity:.5;cursor:default}@media(max-width:1100px){.op-cozinha{grid-template-columns:1fr}.op-cozinha .pedidos-scroll{max-height:none}}@media(max-width:480px){.op-resumo{gap:6px}.op-resumo button{padding:9px}.op-resumo span{font-size:11px}}
+
+.op-atendente .comanda-item.op-alerta{background:#f8efd9;border-color:#d4a84a;border-left:3px solid #d4a84a}.op-atendente .comanda-item.op-alerta.active{outline:1px solid var(--primary);outline-offset:-1px}.op-alerta-icone{color:#a57b36;vertical-align:middle;margin-left:6px;flex-shrink:0}.op-alerta-label{display:block;color:#946b2c;font-size:11px;font-weight:600;margin-top:5px}.op-atendente tr.op-pedido-alerta>td{background:#f8efd9!important}.op-atendente tr.op-pedido-alerta>td:first-child{box-shadow:inset 3px 0 #d4a84a}
+
+.op-cozinha .op-pedido-responsavel {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    margin: 6px 0 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-hover);
+}
+
+.op-cozinha .op-responsavel-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+}
+
+.op-cozinha .op-responsavel-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.op-cozinha .op-responsavel-texto small {
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+.op-cozinha .op-responsavel-texto strong {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.op-cozinha .pedido-card-quantidade {
+    padding: 3px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.op-cozinha .pedido-card:hover {
+    box-shadow: none;
+    border-color: var(--border-color);
+}
+
+.op-cozinha .pedido-card {
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--bg-card);
+}
+
+.op-cozinha .pedido-card-header {
+    margin-bottom: 12px;
+    gap: 8px;
+}
+
+.op-cozinha .pedido-card-mesa {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.op-cozinha .pedido-card-mesa strong {
+    font-weight: 500;
+}
+
+.op-cozinha .pedido-card-status {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.op-cozinha .pedido-card-body {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0;
+    margin-bottom: 12px;
+}
+
+.op-cozinha .pedido-card-produto {
+    display: block;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.op-cozinha .pedido-card-quantidade {
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-primary);
+    flex-shrink: 0;
+}
+
+.op-cozinha .op-pedido-observacao {
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    border-radius: 5px;
+    background: #f6f0e8;
+    color: #946b42;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.op-cozinha .op-pedido-responsavel {
+    padding: 0;
+    margin: 14px 0;
+    border: none;
+    background: transparent;
+    gap: 9px;
+}
+
+.op-cozinha .op-responsavel-icone {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: var(--bg-hover);
+    color: var(--text-secondary);
+}
+
+.op-cozinha .op-responsavel-texto small {
+    font-size: 11px;
+}
+
+.op-cozinha .op-responsavel-texto strong {
+    font-size: 13px;
+}
+
+.op-cozinha .pedido-card-footer {
+    padding-top: 12px;
+    gap: 10px;
+}
+
+.op-cozinha .pedido-card-footer-left {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    flex: 1;
+    gap: 6px 12px;
+}
+
+.op-cozinha .pedido-card-footer small {
+    font-size: 11px;
+}
+
+.op-cozinha .pedido-card-footer > div:last-child {
+    margin-left: auto;
+}
+
+.op-cozinha .pedido-card-footer > div:last-child:empty {
+    display: none !important;
+}
+
+.op-cozinha .pedido-card-footer .btn {
+    min-height: 36px;
+    border-radius: 6px;
+}
+
+@media (max-width: 480px) {
+    .op-cozinha .pedido-card {
+        padding: 12px;
+    }
+
+    .op-cozinha .pedido-card-produto {
+        font-size: 15px;
+    }
+}
+
+.op-cozinha .op-pedido-agrupado { font-size: 11px; color: var(--text-secondary); margin: -5px 0 12px; overflow-wrap: anywhere; }
