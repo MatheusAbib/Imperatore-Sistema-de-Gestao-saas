@@ -9,7 +9,7 @@ import ExcluirUsuarioEstabelecimentoModal from './ExcluirUsuarioEstabelecimentoM
 import { toast } from 'react-toastify';
 import '../../../assets/css/EquipeEstabelecimento.css';
 
-export default function EquipeEstabelecimento({ id }) {
+export default function EquipeEstabelecimento({ id, nomeEstabelecimento }) {
     const [usuarios,setUsuarios]=useState([]);
     const [loading,setLoading]=useState(true);
     const [erro,setErro]=useState(false);
@@ -36,7 +36,7 @@ export default function EquipeEstabelecimento({ id }) {
             <ExcluirUsuarioEstabelecimentoModal
                 modalConfirmacaoUsuario={{
                     ...selecionado,
-                    estabelecimento: 'atual'
+                    estabelecimento: nomeEstabelecimento
                 }}
                 setModalConfirmacaoUsuario={valor => {
                     if (!busy) setSelecionado(valor);
