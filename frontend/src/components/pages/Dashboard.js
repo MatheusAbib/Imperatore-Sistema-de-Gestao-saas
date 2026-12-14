@@ -1,3 +1,4 @@
+import { diasValidade } from '../../utils/estoque';
 import FiltrosVendas, { inicial, parametros } from '../ui/FiltrosVendas';
 import { analiseService } from '../../services/dominios';
 import { SkeletonCard, SkeletonTable } from '../ui/Skeleton';
@@ -96,37 +97,26 @@ function Dashboard() {
             setProdutos(prodRes.data);
 
             const lotes = lotesRes.data || [];
-            const hoje = new Date();
-            hoje.setHours(0, 0, 0, 0);
 
-            let vencidos = 0;
-            let venceHoje = 0;
-            let venceAte7Dias = 0;
-            let total = 0;
+            const resumo = {
+                vencidos: 0,
+                venceHoje: 0,
+                venceAte7Dias: 0,
+                bons: 0
+            };
 
-            lotes.forEach(l => {
-                const quantidade = parseFloat(l.quantidade) || 0;
-                total += quantidade;
+            lotes.forEach(lote => {
+                const dias = diasValidade(lote.data_validade);
 
-                const dataValidade = new Date(l.data_validade);
-                dataValidade.setHours(0, 0, 0, 0);
-                const diffDays = Math.ceil((dataValidade - hoje) / (1000 * 60 * 60 * 24));
+                if (dias === null) return;
 
-                if (diffDays < 0) {
-                    vencidos += quantidade;
-                } else if (diffDays === 0) {
-                    venceHoje += quantidade;
-                } else if (diffDays <= 7) {
-                    venceAte7Dias += quantidade;
-                }
+                if (dias < 0) resumo.vencidos++;
+                else if (dias === 0) resumo.venceHoje++;
+                else if (dias <= 7) resumo.venceAte7Dias++;
+                else resumo.bons++;
             });
 
-            setResumoValidade({
-                vencidos: vencidos || 0,
-                venceHoje: venceHoje || 0,
-                venceAte7Dias: venceAte7Dias || 0,
-                bons: (total - vencidos - venceHoje - venceAte7Dias) || 0
-            });
+            setResumoValidade(resumo);
         } catch (error) {
             console.error('Erro ao carregar dados', error);
         } finally {
@@ -373,25 +363,25 @@ function Dashboard() {
                                             <FiAlertCircle size={24} style={{ marginBottom: 8 }} />
                                             <h3>Vencidos</h3>
                                             <p className="stats-number">{resumoValidade.vencidos || 0}</p>
-                                            <small>Produtos vencidos</small>
+                                            <small>Lotes vencidos</small>
                                         </Card>
                                         <Card className="card card-warning">
                                             <FiClock size={24} style={{ marginBottom: 8 }} />
                                             <h3>Vence Hoje</h3>
                                             <p className="stats-number">{resumoValidade.venceHoje || 0}</p>
-                                            <small>Vencem hoje</small>
+                                            <small>Lotes que vencem hoje</small>
                                         </Card>
                                         <Card className="card card-orange">
                                             <FiCalendar size={24} style={{ marginBottom: 8 }} />
                                             <h3>7 Dias</h3>
                                             <p className="stats-number">{resumoValidade.venceAte7Dias || 0}</p>
-                                            <small>Vencem em até 7 dias</small>
+                                            <small>Lotes que vencem em até 7 dias</small>
                                         </Card>
                                         <Card className="card card-success">
                                             <FiCheckCircle size={24} style={{ marginBottom: 8 }} />
                                             <h3>Bons</h3>
                                             <p className="stats-number">{resumoValidade.bons || 0}</p>
-                                            <small>Dentro da validade</small>
+                                            <small>Lotes com validade superior a 7 dias</small>
                                         </Card>
                                     </div>
                                 </>
