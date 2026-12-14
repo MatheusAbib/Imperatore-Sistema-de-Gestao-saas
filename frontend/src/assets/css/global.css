@@ -84,14 +84,7 @@ input[type="password"]::-ms-clear {
     border-color: #e3ded9 !important;
     color: #827d78 !important;
 }
-.imp-modal .modal-footer .btn.btn-danger,
-.imp-modal .modal-footer .btn.imp-detail-delete {
-    background: var(--red) !important;
-    border: 1px solid var(--red) !important;
-    color: #fff !important;
-    box-shadow: none !important;
-    transition: background-color .16s, border-color .16s, color .16s;
-}
+
 
 .imp-modal .modal-footer .btn.btn-danger:hover:not(:disabled),
 .imp-modal .modal-footer .btn.imp-detail-delete:hover:not(:disabled) {
