@@ -25,8 +25,7 @@ function Estabelecimentos() {
     const [endereco, setEndereco] = useState('');
     const [numero, setNumero] = useState('');
     const [telefone, setTelefone] = useState('');
-    const [cpfDono, setCpfDono] = useState('');
-    const [nomeDono, setNomeDono] = useState('');
+    const [proprietarios, setProprietarios] = useState([]);
     const [dataAbertura, setDataAbertura] = useState('');
     const [observacoes, setObservacoes] = useState('');
     const [cep, setCep] = useState('');
@@ -98,8 +97,7 @@ useEffect(() => {
             setEndereco(estabelecimento.endereco || '');
             setNumero(estabelecimento.numero || '');
             setTelefone(estabelecimento.telefone || '');
-            setCpfDono(estabelecimento.cpf_dono || '');
-            setNomeDono(estabelecimento.nome_dono || '');
+            setProprietarios((estabelecimento.proprietarios || []).map(p => ({nome:p.nome || '',cpf:formatarCPF(p.cpf || '')})));
             setDataAbertura(estabelecimento.data_abertura ? estabelecimento.data_abertura.split('T')[0] : '');
             setObservacoes(estabelecimento.observacoes || '');
             setCep(estabelecimento.cep || '');
@@ -112,8 +110,7 @@ useEffect(() => {
             setEndereco('');
             setNumero('');
             setTelefone('');
-            setCpfDono('');
-            setNomeDono('');
+            setProprietarios([]);
             setDataAbertura('');
             setObservacoes('');
             setCep('');
@@ -131,8 +128,7 @@ useEffect(() => {
         setEndereco('');
         setNumero('');
         setTelefone('');
-        setCpfDono('');
-        setNomeDono('');
+        setProprietarios([]);
         setDataAbertura('');
         setObservacoes('');
         setCep('');
@@ -155,8 +151,8 @@ useEffect(() => {
                 endereco: endereco || null,
                 numero: numero || null,
                 telefone: telefone || null,
-                cpf_dono: cpfDono || null,
-                nome_dono: nomeDono || null,
+                proprietarios,
+                status: modalDetalhes?.id === editandoId ? modalDetalhes.status : "ativo",
                 data_abertura: dataAbertura || null,
                 observacoes: observacoes || null,
                 cep: cep || null,
@@ -175,7 +171,7 @@ useEffect(() => {
             carregarEstabelecimentos();
         } catch (error) {
             console.error('Erro ao salvar', error);
-            toast.error('Erro ao salvar estabelecimento');
+            toast.error(error.response?.data?.mensagem || 'Erro ao salvar estabelecimento');
         } finally {
             setLoading(false);
         }
@@ -402,7 +398,7 @@ useEffect(() => {
                 <DetalhesEstabelecimentoModal modalDetalhes={modalDetalhes} setModalDetalhes={setModalDetalhes} onEditar={() => abrirModal(modalDetalhes)} onExcluir={()=>handleDelete(modalDetalhes.id)} onUsuarios={()=>abrirModalUsuarios(modalDetalhes)} />
             )}
             {modalEdicao && (
-                <FormularioEstabelecimentoModal cep={cep} cnpj={cnpj} cpfDono={cpfDono} dataAbertura={dataAbertura} editandoId={editandoId} endereco={endereco} estado={estado} estados={estados} fecharModal={fecharModal} formatarCEP={formatarCEP} formatarCNPJ={formatarCNPJ} formatarCPF={formatarCPF} formatarTelefone={formatarTelefone} handleSubmit={handleSubmit} loading={loading} nome={nome} nomeDono={nomeDono} numero={numero} observacoes={observacoes} plano={plano} setCep={setCep} setCnpj={setCnpj} setCpfDono={setCpfDono} setDataAbertura={setDataAbertura} setEndereco={setEndereco} setEstado={setEstado} setNome={setNome} setNomeDono={setNomeDono} setNumero={setNumero} setObservacoes={setObservacoes} setPlano={setPlano} setTelefone={setTelefone} telefone={telefone} />
+                <FormularioEstabelecimentoModal cep={cep} cnpj={cnpj} proprietarios={proprietarios} setProprietarios={setProprietarios} dataAbertura={dataAbertura} editandoId={editandoId} endereco={endereco} estado={estado} estados={estados} fecharModal={fecharModal} formatarCEP={formatarCEP} formatarCNPJ={formatarCNPJ} formatarCPF={formatarCPF} formatarTelefone={formatarTelefone} handleSubmit={handleSubmit} loading={loading} nome={nome} numero={numero} observacoes={observacoes} plano={plano} setCep={setCep} setCnpj={setCnpj} setDataAbertura={setDataAbertura} setEndereco={setEndereco} setEstado={setEstado} setNome={setNome} setNumero={setNumero} setObservacoes={setObservacoes} setPlano={setPlano} setTelefone={setTelefone} telefone={telefone} />
             )}
 
             

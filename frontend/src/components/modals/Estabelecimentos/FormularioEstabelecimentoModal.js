@@ -1,9 +1,23 @@
 import React from 'react';
 import { Button, FormField, Modal, ModalBody, ModalClose, ModalHeader } from '../../ui';
 import ModalForm from '../../ui/ModalForm';
-import { FiX } from 'react-icons/fi';
+import { FiX, FiPlus, FiTrash2 } from 'react-icons/fi';
 
-export default function FormularioEstabelecimentoModal({ cep, cnpj, cpfDono, dataAbertura, editandoId, endereco, estado, estados, fecharModal, formatarCEP, formatarCNPJ, formatarCPF, formatarTelefone, handleSubmit, loading, nome, nomeDono, numero, observacoes, plano, setCep, setCnpj, setCpfDono, setDataAbertura, setEndereco, setEstado, setNome, setNomeDono, setNumero, setObservacoes, setPlano, setTelefone, telefone }) {
+const digitos = valor => String(valor ?? '').replace(/\D/g, '');
+const cpfValido = valor => {
+    const cpf = digitos(valor);
+    return cpf.length === 11 && !/^(\d)\1{10}$/.test(cpf) && [9,10].every(n => Number(cpf[n]) === ([...cpf.slice(0,n)].reduce((s,d,i)=>s+Number(d)*(n+1-i),0)*10%11)%10);
+};
+const cnpjValido = valor => {
+    const cnpj = digitos(valor);
+    const digito = (base,pesos) => { const resto = [...base].reduce((s,d,i)=>s+Number(d)*pesos[i],0)%11; return resto < 2 ? 0 : 11-resto; };
+    return cnpj.length === 14 && !/^(\d)\1{13}$/.test(cnpj) && Number(cnpj[12]) === digito(cnpj.slice(0,12),[5,4,3,2,9,8,7,6,5,4,3,2]) && Number(cnpj[13]) === digito(cnpj.slice(0,13),[6,5,4,3,2,9,8,7,6,5,4,3,2]);
+};
+
+export default function FormularioEstabelecimentoModal({ cep, cnpj, proprietarios, setProprietarios, dataAbertura, editandoId, endereco, estado, estados, fecharModal, formatarCEP, formatarCNPJ, formatarCPF, formatarTelefone, handleSubmit, loading, nome, numero, observacoes, plano, setCep, setCnpj, setDataAbertura, setEndereco, setEstado, setNome, setNumero, setObservacoes, setPlano, setTelefone, telefone }) {
+    const erroCnpj = digitos(cnpj).length === 14 && !cnpjValido(cnpj);
+    const erroCpf = p => digitos(p.cpf).length === 11 ? (!cpfValido(p.cpf) ? 'CPF inválido' : proprietarios.filter(x=>digitos(x.cpf)===digitos(p.cpf)).length > 1 ? 'CPF já informado' : '') : '';
+    const bloqueado = loading || !nome?.trim() || (Boolean(cnpj) && !cnpjValido(cnpj)) || proprietarios.some(p=>!p.nome.trim() || !cpfValido(p.cpf) || erroCpf(p));
     return (
         <Modal className="modal modal-large" onClose={fecharModal} >
                         <ModalHeader className="modal-header">
@@ -13,7 +27,7 @@ export default function FormularioEstabelecimentoModal({ cep, cnpj, cpfDono, dat
                             </ModalClose>
                         </ModalHeader>
                         <ModalBody className="modal-body-estabelecimento">
-                            <ModalForm onSubmit={handleSubmit}>
+                            <ModalForm onSubmit={e=>{e.preventDefault(); if (!bloqueado) handleSubmit(e);}}>
                                 <div className="ae-form-grid">
                                     <FormField className="form-group">
                                         <label>Nome *</label>
@@ -21,7 +35,8 @@ export default function FormularioEstabelecimentoModal({ cep, cnpj, cpfDono, dat
                                     </FormField>
                                     <FormField className="form-group">
                                         <label>CNPJ</label>
-                                        <input type="text" value={cnpj} onChange={(e) => setCnpj(formatarCNPJ(e.target.value))} placeholder="00.000.000/0001-00" maxLength={18} />
+                                        <input type="text" value={cnpj} onChange={(e) => setCnpj(formatarCNPJ(e.target.value))} placeholder="00.000.000/0001-00" maxLength={18} aria-invalid={erroCnpj} />
+                                        {erroCnpj && <small role="alert" style={{color:"#b54940"}}>CNPJ inválido</small>}
                                     </FormField>
                                     <FormField className="form-group">
                                         <label>Endereço</label>
@@ -52,15 +67,18 @@ export default function FormularioEstabelecimentoModal({ cep, cnpj, cpfDono, dat
                                         <label>Data de Abertura</label>
                                         <input type="date" value={dataAbertura} onChange={(e) => setDataAbertura(e.target.value)} />
                                     </FormField>
-                                    <FormField className="form-group">
-                                        <label>Nome do Dono</label>
-                                        <input type="text" value={nomeDono} onChange={(e) => setNomeDono(e.target.value)} placeholder="Nome do proprietário" />
-                                    </FormField>
-                                    <FormField className="form-group">
-                                        <label>CPF do Dono</label>
-                                        <input type="text" value={cpfDono} onChange={(e) => setCpfDono(formatarCPF(e.target.value))} placeholder="000.000.000-00" maxLength={14} />
-                                    </FormField>
                                 </div>
+                                <section className="ae-section" style={{marginBottom: 20}}>
+                                    <h4>Proprietários</h4>
+                                    {proprietarios.map((p,i)=><div key={i} style={{border:'1px solid #e3ded9',borderRadius:8,padding:12,marginBottom:10}}>
+                                        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}><strong>Proprietário {i+1}</strong><button type="button" className="btn-icon btn-delete" aria-label={`Remover proprietário ${i+1}`} onClick={()=>setProprietarios(old=>old.filter((_,j)=>j!==i))}><FiTrash2/></button></div>
+                                        <div className="ae-form-grid">
+                                            <FormField className="form-group"><label>Nome completo</label><input required maxLength={255} value={p.nome} placeholder="Nome do proprietário" onChange={e=>setProprietarios(old=>old.map((x,j)=>j===i?{...x,nome:e.target.value}:x))}/></FormField>
+                                            <FormField className="form-group"><label>CPF</label><input required maxLength={14} aria-invalid={Boolean(erroCpf(p))} value={p.cpf} placeholder="000.000.000-00" onChange={e=>setProprietarios(old=>old.map((x,j)=>j===i?{...x,cpf:formatarCPF(e.target.value)}:x))}/>{erroCpf(p) && <small role="alert" style={{color:"#b54940"}}>{erroCpf(p)}</small>}</FormField>
+                                        </div>
+                                    </div>)}
+                                    <Button type="button" className="btn btn-secondary" onClick={()=>setProprietarios(old=>[...old,{nome:'',cpf:''}])}><FiPlus/> Adicionar proprietário</Button>
+                                </section>
                                 <FormField className="form-group">
                                     <label>Plano</label>
                                     <select value={plano} onChange={(e) => setPlano(e.target.value)}>
@@ -77,7 +95,7 @@ export default function FormularioEstabelecimentoModal({ cep, cnpj, cpfDono, dat
                                     <Button type="button" className="btn btn-secondary" onClick={fecharModal}>
                                         Cancelar
                                     </Button>
-                                    <Button type="submit" className="btn btn-success" disabled={loading || !nome?.trim()}>
+                                    <Button type="submit" className="btn btn-success" disabled={bloqueado}>
                                         {loading ? 'Salvando...' : (editandoId ? 'Atualizar' : 'Cadastrar')}
                                     </Button>
                                 </div>

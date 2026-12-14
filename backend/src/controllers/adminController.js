@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const { validar, salvar } = require('../utils/proprietarios');
 const { logAction } = require('../utils/logHelper');
 
 async function getStats(req, res) {
@@ -35,7 +36,8 @@ async function listarEstabelecimentos(req, res) {
         const [rows] = await db.execute(
             'SELECT * FROM estabelecimentos ORDER BY nome'
         );
-        res.json(rows);
+        const [proprietarios] = await db.execute("SELECT estabelecimento_id,nome,cpf FROM estabelecimento_proprietarios ORDER BY id");
+        res.json(rows.map(e => ({...e, proprietarios: proprietarios.filter(p => p.estabelecimento_id === e.id).map(({nome,cpf}) => ({nome,cpf}))})));
     } catch (error) {
         console.error('Erro ao listar estabelecimentos:', error);
         res.status(500).json({ mensagem: 'Erro ao listar estabelecimentos' });
@@ -43,31 +45,39 @@ async function listarEstabelecimentos(req, res) {
 }
 
 async function criarEstabelecimento(req, res) {
+    let connection;
     try {
+        const proprietarios = validar(req.body);
+        connection = await db.getConnection();
+        await connection.beginTransaction();
         const { 
             nome, cnpj, plano, status, 
             endereco, numero, telefone, 
-            cpf_dono, nome_dono, data_abertura, observacoes,
+            data_abertura, observacoes,
             cep, estado
         } = req.body;
         
-        const [result] = await db.execute(
+        const [result] = await connection.execute(
             `INSERT INTO estabelecimentos 
             (nome, cnpj, plano, status, endereco, numero, telefone, cpf_dono, nome_dono, data_abertura, observacoes, cep, estado) 
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [nome, cnpj || null, plano || 'gratis', status || 'ativo', 
              endereco || null, numero || null, telefone || null, 
-             cpf_dono || null, nome_dono || null, data_abertura || null, observacoes || null,
+             proprietarios[0]?.cpf || null, proprietarios[0]?.nome || null, data_abertura || null, observacoes || null,
              cep || null, estado || null]
         );
 
+        await salvar(connection, result.insertId, proprietarios);
+        await connection.commit();
         await logAction(req.usuarioId, result.insertId, 'Admin', 'Criou Estabelecimento', `Criou estabelecimento "${nome}" (ID: ${result.insertId})`, req.ip);
 
         res.status(201).json({ id: result.insertId, mensagem: 'Estabelecimento criado com sucesso' });
     } catch (error) {
+        if (connection) await connection.rollback();
+        if (error.status === 400) return res.status(400).json({ mensagem: error.message });
         console.error('Erro ao criar estabelecimento:', error);
         res.status(500).json({ mensagem: 'Erro ao criar estabelecimento' });
-    }
+    } finally { if (connection) connection.release(); }
 }
 
 async function listarUltimosEstabelecimentos(req, res) {
@@ -166,17 +176,21 @@ async function getDistribuicaoPerfis(req, res) {
 }
 
 async function atualizarEstabelecimento(req, res) {
+    let connection;
     try {
+        const proprietarios = validar(req.body);
+        connection = await db.getConnection();
+        await connection.beginTransaction();
         const { id } = req.params;
         
         const { 
             nome, cnpj, plano, status, 
             endereco, numero, telefone, 
-            cpf_dono, nome_dono, data_abertura, observacoes,
+            data_abertura, observacoes,
             cep, estado
         } = req.body;
         
-        await db.execute(
+        const [resultado] = await connection.execute(
             `UPDATE estabelecimentos SET 
                 nome = ?, cnpj = ?, plano = ?, status = ?,
                 endereco = ?, numero = ?, telefone = ?, 
@@ -191,8 +205,8 @@ async function atualizarEstabelecimento(req, res) {
                 endereco || null, 
                 numero || null, 
                 telefone || null,
-                cpf_dono || null, 
-                nome_dono || null, 
+                proprietarios[0]?.cpf || null, 
+                proprietarios[0]?.nome || null, 
                 data_abertura || null, 
                 observacoes || null,
                 cep || null,
@@ -201,13 +215,18 @@ async function atualizarEstabelecimento(req, res) {
             ]
         );
 
+        if (!resultado.affectedRows) { await connection.rollback(); return res.status(404).json({ mensagem: "Estabelecimento não encontrado" }); }
+        await salvar(connection, id, proprietarios);
+        await connection.commit();
         await logAction(req.usuarioId, id, 'Admin', 'Editou Estabelecimento', `Editou estabelecimento "${nome}" (ID: ${id})`, req.ip);
 
         res.json({ mensagem: 'Estabelecimento atualizado com sucesso' });
     } catch (error) {
+        if (connection) await connection.rollback();
+        if (error.status === 400) return res.status(400).json({ mensagem: error.message });
         console.error('Erro ao atualizar estabelecimento:', error);
         res.status(500).json({ mensagem: 'Erro ao atualizar estabelecimento', error: error.message });
-    }
+    } finally { if (connection) connection.release(); }
 }
 
 async function deletarEstabelecimento(req, res) {

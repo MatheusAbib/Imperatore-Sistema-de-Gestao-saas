@@ -101,3 +101,8 @@ input[type="password"]::-ms-clear {
     border-color: #e3ded9 !important;
     color: #827d78 !important;
 }
+
+.imp-toast-container.Toastify__toast-container {
+    --toastify-z-index: 99999;
+    z-index: 99999 !important;
+}
