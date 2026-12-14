@@ -11,3 +11,5 @@
 .imp-catalog-detail .modal-footer .imp-detail-delete{margin-right:0}
 .imp-catalog-detail table .btn-icon{border:0!important;box-shadow:none!important}
 @media(max-width:600px){.imp-catalog-detail .imp-catalog-fields{grid-template-columns:1fr}.imp-catalog-detail .imp-catalog-tabs button{padding:10px 8px}}
+
+.prd-estoque-resumo .prd-disponibilidade{display:inline-flex;padding:5px 9px;border-radius:6px;font-size:12px;font-weight:600;line-height:1.4;color:#fff;background:#707070}.prd-estoque-resumo .prd-disponibilidade.disponivel{background:#52733b}.prd-estoque-resumo .prd-disponibilidade.insuficiente{background:#a94740}.prd-estoque-celula{display:flex;flex-direction:column;align-items:flex-start;gap:5px}.prd-estoque-celula small{font-size:11px}.prd-estoque-insuficiente{color:#a94740;font-weight:600}.prd-estoque-aviso{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}.imp-catalog-detail .prd-estoque-tabela{overflow-x:auto;max-width:100%}.prd-estoque-tabela table{min-width:720px}.prd-estoque-tabela .imp-validade{max-width:145px}.prd-estoque-tabela td{vertical-align:middle}

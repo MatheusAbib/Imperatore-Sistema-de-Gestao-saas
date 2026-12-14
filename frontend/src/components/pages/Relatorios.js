@@ -1,4 +1,4 @@
-import { diasValidade, dataEstoque } from '../../utils/estoque';
+import { diasValidade, dataEstoque, nomesValidade, statusValidade } from '../../utils/estoque';
 import { Skeleton } from '../ui/Skeleton';
 import { produtosService, ingredientesService, lotesService, analiseService } from '../../services/dominios';
 import { formatarDecimal } from '../../utils/formatacao';
@@ -49,14 +49,11 @@ function Relatorios() {
 
     const secoesPDF = () => {
         const vendas = analiseVendas?.resumo;
-        const situacao = l => {
-            const dias = diasValidade(l.data_validade);
-            return dias === null ? 'Não informada' : dias < 0 ? 'Vencido' : dias === 0 ? 'Vence hoje' : dias <= 7 ? 'Vence em breve' : 'Regular';
-        };
+        const situacao = l => nomesValidade[statusValidade(l.data_validade)];
         return {
             produtos: { titulo: 'Produtos', indicadores: [['Produtos cadastrados', decimal(produtos.length,0)]], colunas: ['Produto','Categoria','Preço de venda','Custo estimado','Margem','Lucro unitário estimado'], linhas: produtos.map(p=>[p.nome,p.categoria,moeda(p.preco_venda),moeda(p.custo),decimal(p.margem,1)+'%',moeda(Number(p.preco_venda)-Number(p.custo))]), nota: 'Custos e margens atuais do catálogo, sem despesas operacionais e tributos.' },
             ingredientes: { titulo: 'Ingredientes', indicadores: [['Ingredientes cadastrados',decimal(ingredientes.length,0)]], colunas: ['Ingrediente','Unidade de compra','Unidade de uso','Custo de compra','Fator de conversão','Custo por unidade de uso'], linhas: ingredientes.map(i=>[i.nome,i.unidade,i.unidade_uso||i.unidade,moeda(i.custo_medio),decimal(Number(i.fator_conversao)||1,4),moeda(Number(i.custo_medio)/(Number(i.fator_conversao)||1),4)]) },
-            lotes: { titulo: 'Lotes e validade', indicadores: [['Lotes registrados',decimal(lotes.length,0)],['Vencidos',decimal(lotes.filter(l=>situacao(l)==='Vencido').length,0)],['Vencem em até 7 dias',decimal(lotes.filter(l=>['Vence hoje','Vence em breve'].includes(situacao(l))).length,0)]], colunas: ['Ingrediente','Lote','Quantidade','Unidade','Validade','Situação'], linhas: lotes.map(l=>[l.ingrediente_nome,l.lote,decimal(l.quantidade,3),l.unidade,dataEstoque(l.data_validade),situacao(l)]), nota: 'Posição dos lotes retornados pelo sistema na data de emissão.' },
+            lotes: { titulo: 'Lotes e validade', indicadores: [['Lotes registrados',decimal(lotes.length,0)],['Vencidos',decimal(lotes.filter(l=>situacao(l)==='Vencido').length,0)],['Vencem em até 7 dias',decimal(lotes.filter(l=>['Vence hoje','Próximo do vencimento'].includes(situacao(l))).length,0)]], colunas: ['Ingrediente','Lote','Quantidade','Unidade','Validade','Situação'], linhas: lotes.map(l=>[l.ingrediente_nome,l.lote,decimal(l.quantidade,3),l.unidade,dataEstoque(l.data_validade),situacao(l)]), nota: 'Posição dos lotes retornados pelo sistema na data de emissão.' },
             analise: { titulo: 'Análise de vendas', indicadores: vendas ? [['Faturamento',moeda(vendas.faturamento_geral)],['Lucro bruto estimado',moeda(vendas.lucro_geral)],['Margem estimada',decimal(vendas.margem_geral,1)+'%']] : [], colunas: ['Produto','Quantidade','Faturamento','Custo unitário estimado','Lucro bruto estimado','Margem'], linhas: (analiseVendas?.produtos||[]).map(p=>[p.produto_nome,decimal(p.total_vendido,3),moeda(p.faturamento_total),moeda(p.custo),moeda(p.lucro_total),decimal(p.margem,1)+'%']), nota: 'Todo o histórico de comandas finalizadas. Rentabilidade estimada pelos custos atuais dos ingredientes, sem despesas operacionais e tributos.' }
         };
     };
@@ -143,11 +140,7 @@ function Relatorios() {
     const exportarLotesExcel = () => {
         const dados = lotes.map(l => {
             const dias = diasValidade(l.data_validade);
-            let status = 'OK';
-            if (dias === null) status = 'Sem data valida';
-            else if (dias < 0) status = 'Vencido';
-            else if (dias === 0) status = 'Vence Hoje';
-            else if (dias <= 7) status = 'Vence em breve';
+            const status = nomesValidade[statusValidade(l.data_validade)];
             
             return {
                 'Ingrediente': l.ingrediente_nome,

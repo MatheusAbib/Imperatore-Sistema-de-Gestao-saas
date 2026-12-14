@@ -1,3 +1,4 @@
+import { ValidadeBadge } from '../ui/Validade';
 import { diasValidade } from '../../utils/estoque';
 import FiltrosVendas, { inicial, parametros } from '../ui/FiltrosVendas';
 import { analiseService } from '../../services/dominios';
@@ -361,25 +362,25 @@ function Dashboard() {
                                     <div className="validity-grid">
                                         <Card className="card card-danger">
                                             <FiAlertCircle size={24} style={{ marginBottom: 8 }} />
-                                            <h3>Vencidos</h3>
+                                            <h3><ValidadeBadge status="vencido"/></h3>
                                             <p className="stats-number">{resumoValidade.vencidos || 0}</p>
                                             <small>Lotes vencidos</small>
                                         </Card>
                                         <Card className="card card-warning">
                                             <FiClock size={24} style={{ marginBottom: 8 }} />
-                                            <h3>Vence Hoje</h3>
+                                            <h3><ValidadeBadge status="hoje"/></h3>
                                             <p className="stats-number">{resumoValidade.venceHoje || 0}</p>
                                             <small>Lotes que vencem hoje</small>
                                         </Card>
                                         <Card className="card card-orange">
                                             <FiCalendar size={24} style={{ marginBottom: 8 }} />
-                                            <h3>7 Dias</h3>
+                                            <h3><ValidadeBadge status="breve"/></h3>
                                             <p className="stats-number">{resumoValidade.venceAte7Dias || 0}</p>
                                             <small>Lotes que vencem em até 7 dias</small>
                                         </Card>
                                         <Card className="card card-success">
                                             <FiCheckCircle size={24} style={{ marginBottom: 8 }} />
-                                            <h3>Bons</h3>
+                                            <h3><ValidadeBadge status="regular"/></h3>
                                             <p className="stats-number">{resumoValidade.bons || 0}</p>
                                             <small>Lotes com validade superior a 7 dias</small>
                                         </Card>
