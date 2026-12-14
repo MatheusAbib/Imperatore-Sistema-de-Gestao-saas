@@ -84,3 +84,40 @@
     .il-presentation h1 { font-size: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { .il-access, .il-graphics svg { animation: none; } }
+
+.il-brand {
+    animation: il-brand-arrive .65s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.il-presentation {
+    animation: il-presentation-arrive .75s cubic-bezier(.22, 1, .36, 1) .08s both;
+}
+
+@keyframes il-brand-arrive {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes il-presentation-arrive {
+    from {
+        opacity: 0;
+        transform: translateX(-45px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .il-brand,
+    .il-presentation {
+        animation: none;
+    }
+}
