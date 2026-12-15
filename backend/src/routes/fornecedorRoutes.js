@@ -1,0 +1,20 @@
+const { validarDocumento } = require('../utils/documentos');
+const router = require('express').Router();
+const auth = require('../middlewares/auth');
+const db = require('../config/database');
+const { logAction } = require('../utils/logHelper');
+router.use(auth, auth.permitir('dono','gerente'));
+const wrap = fn => async (req,res) => {try {await fn(req,res,req.usuario.estabelecimento_id);} catch(e){console.error(e);res.status(500).json({mensagem:'Não foi possível concluir a operação'});}};
+const campos = ['nome','documento','telefone','email','observacoes'];
+const limites = [150,30,30,150,500];
+const dados = body => campos.map((k,i)=>String(body[k]??'').trim().slice(0,limites[i]));
+router.get('/',wrap(async(req,res,est)=>{const [r]=await db.execute('SELECT * FROM fornecedores WHERE estabelecimento_id=? ORDER BY nome,id',[est]);res.json(r);}));
+router.get('/:id/historico',wrap(async(req,res,est)=>{
+ const [f]=await db.execute('SELECT id FROM fornecedores WHERE id=? AND estabelecimento_id=?',[req.params.id,est]);
+ if(!f.length)return res.status(404).json({mensagem:'Fornecedor não encontrado'});
+ const [r]=await db.execute(`SELECT l.id,l.lote,l.data_compra,l.data_recebimento,l.custo_unitario,l.quantidade AS saldo,i.nome AS ingrediente_nome,i.unidade,(SELECT SUM(m.quantidade) FROM movimentos_estoque m WHERE m.lote_id=l.id AND m.tipo='entrada') AS quantidade_recebida FROM lotes l JOIN ingredientes i ON i.id=l.ingrediente_id AND i.estabelecimento_id=l.estabelecimento_id WHERE l.fornecedor_id=? AND l.estabelecimento_id=? ORDER BY l.id DESC`,[req.params.id,est]);res.json(r);
+}));
+router.post('/',wrap(async(req,res,est)=>{if(!validarDocumento(req.body.documento))return res.status(400).json({mensagem:"CPF ou CNPJ inválido"});const v=dados(req.body);v[1]=v[1].replace(/\D/g,"");if(!v[0])return res.status(400).json({mensagem:'Informe o nome'});const [r]=await db.execute('INSERT INTO fornecedores (nome,documento,telefone,email,observacoes,estabelecimento_id) VALUES (?,?,?,?,?,?)',[...v,est]);await logAction(req.usuarioId,est,'Fornecedores','Cadastrou',v[0],req.ip);res.status(201).json({id:r.insertId});}));
+router.put('/:id',wrap(async(req,res,est)=>{if(!validarDocumento(req.body.documento))return res.status(400).json({mensagem:"CPF ou CNPJ inválido"});const v=dados(req.body);v[1]=v[1].replace(/\D/g,"");if(!v[0])return res.status(400).json({mensagem:'Informe o nome'});const [r]=await db.execute('UPDATE fornecedores SET nome=?,documento=?,telefone=?,email=?,observacoes=? WHERE id=? AND estabelecimento_id=? AND arquivado_em IS NULL',[...v,req.params.id,est]);if(!r.affectedRows)return res.status(404).json({mensagem:'Fornecedor ativo não encontrado'});await logAction(req.usuarioId,est,'Fornecedores','Editou',v[0],req.ip);res.json({ok:true});}));
+for(const [acao,sql] of [['arquivar','CURRENT_TIMESTAMP'],['restaurar','NULL']]) router.patch('/:id/'+acao,wrap(async(req,res,est)=>{const [r]=await db.execute(`UPDATE fornecedores SET arquivado_em=${sql} WHERE id=? AND estabelecimento_id=?`,[req.params.id,est]);if(!r.affectedRows)return res.status(404).json({mensagem:'Fornecedor não encontrado'});await logAction(req.usuarioId,est,'Fornecedores',acao,'Fornecedor ID '+req.params.id,req.ip);res.json({ok:true});}));
+module.exports=router;

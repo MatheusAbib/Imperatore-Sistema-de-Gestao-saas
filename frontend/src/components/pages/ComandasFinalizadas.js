@@ -1,3 +1,4 @@
+import { correspondeBusca } from '../../utils/busca';
 import '../../assets/css/DetalhesRegistros.css';
 import { SkeletonTable, SkeletonFilters } from '../ui/Skeleton';
 import { comandasService } from '../../services/dominios';
@@ -58,7 +59,7 @@ function ComandasFinalizadas() {
 
     const comandasFiltradas = comandas.filter(c =>
         c.numero_mesa.toString().includes(busca) ||
-        (c.nome_cliente && c.nome_cliente.toLowerCase().includes(busca.toLowerCase()))
+        (c.nome_cliente && correspondeBusca(c.nome_cliente, busca))
     );
 
     const formatarData = (data) => {

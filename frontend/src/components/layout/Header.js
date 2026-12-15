@@ -1,3 +1,5 @@
+import '../../assets/css/TooltipSocial.css';
+import BuscaGlobal from './BuscaGlobal';
 import '../../assets/css/Operacao.css';
 import { notificacoesService } from '../../services/dominios';
 import ConfirmarSaidaModal from '../modals/Header/ConfirmarSaidaModal';
@@ -8,9 +10,9 @@ import { toast } from 'react-toastify';
 import { useAuth } from '../../context/AuthContext';
 import { FiServer, FiMenu, FiX, FiChevronsLeft, FiChevronsRight } from 'react-icons/fi';
 
-import { FiPackage, FiBox, FiClipboard, FiFileText, FiUsers, FiGrid, FiCoffee, FiBell, FiSettings, FiLogOut, FiShoppingBag, FiCheckCircle, FiTrash2, FiBellOff, FiInfo, FiBarChart2, FiClock } from 'react-icons/fi';
+import { FiPackage, FiBox, FiClipboard, FiFileText, FiUsers, FiGrid, FiCoffee, FiBell, FiSettings, FiLogOut, FiShoppingBag, FiCheckCircle, FiTrash2, FiBellOff, FiInfo, FiBarChart2, FiClock, FiActivity } from 'react-icons/fi';
 
-function Header({ setPagina, paginaAtual }) {
+function Header({ setPagina, paginaAtual, onBuscaGlobal }) {
     const { usuario, logout } = useAuth();
     const [notificacoes, setNotificacoes] = useState([]);
     const [mostrarNotificacoes, setMostrarNotificacoes] = useState(false);
@@ -110,25 +112,25 @@ function Header({ setPagina, paginaAtual }) {
             { id: 'estabelecimentos', label: 'Estabelecimentos', icon: FiServer },
             { id: 'usuarios', label: 'Usuários', icon: FiUsers },
             { id: 'monitoramento', label: 'Monitoramento', icon: FiBarChart2 },
-            { id: 'logs', label: 'Logs', icon: FiFileText },
+            { id: 'logs', label: 'Logs', icon: FiActivity },
         ],
         dono: [
             { id: 'dashboard', label: 'Painel de Controle', icon: FiGrid },
             { id: 'analise', label: 'Análise de Vendas', icon: FiBarChart2 },
-            { id: 'estoque', label: 'Estoque', icon: FiBox },
             { id: 'produtos', label: 'Produtos', icon: FiPackage },
+            { id: 'estoque', label: 'Estoque', icon: FiBox },
             { id: 'relatorios', label: 'Relatórios', icon: FiFileText },
             { id: 'usuarios', label: 'Usuários', icon: FiUsers },
-            { id: 'logs', label: 'Logs', icon: FiFileText },
+            { id: 'logs', label: 'Logs', icon: FiActivity },
         ],
         gerente: [
             { id: 'dashboard', label: 'Painel de Controle', icon: FiGrid },
             { id: 'analise', label: 'Análise de Vendas', icon: FiBarChart2 },
-            { id: 'estoque', label: 'Estoque', icon: FiBox },
             { id: 'produtos', label: 'Produtos', icon: FiPackage },
+            { id: 'estoque', label: 'Estoque', icon: FiBox },
             { id: 'relatorios', label: 'Relatórios', icon: FiFileText },
             { id: 'cardapio', label: 'Cardápio', icon: FiCoffee },
-            { id: 'logs', label: 'Logs', icon: FiFileText },
+            { id: 'logs', label: 'Logs', icon: FiActivity },
         ],
         atendente: [
             { id: 'comandas', label: 'Comandas', icon: FiClipboard },
@@ -146,7 +148,7 @@ function Header({ setPagina, paginaAtual }) {
     const grupos = [
         { titulo: 'Visão geral', ids: ['admin', 'dashboard', 'analise', 'relatorios'] },
         { titulo: 'Operação', ids: ['comandas', 'comandas-finalizadas', 'cozinha', 'cardapio'] },
-        { titulo: 'Estoque e produtos', ids: ['estoque', 'produtos'] },
+        { titulo: 'Estoque e produtos', ids: ['produtos', 'estoque'] },
         { titulo: 'Administração', ids: ['estabelecimentos', 'usuarios', 'monitoramento', 'logs'] }
     ];
     const navegar = (id) => {
@@ -172,6 +174,7 @@ function Header({ setPagina, paginaAtual }) {
                     {menuAberto ? <FiX size={24} /> : <FiMenu size={24} />}
                 </button>
                 <div className="mobile-header-center"><img src="/crown.png" alt="" /><span>Imperatore</span></div>
+                {['dono','gerente'].includes(usuario?.perfil) && <BuscaGlobal onSelecionar={onBuscaGlobal} compacto/>}
                 {sino()}
             </div>
             <div className={`mobile-overlay ${menuAberto ? 'open' : ''}`} onClick={() => { setMenuAberto(false); setMostrarNotificacoes(false); }} />
@@ -179,7 +182,10 @@ function Header({ setPagina, paginaAtual }) {
     className={`sidebar ${menuAberto ? 'open' : ''} ${recolhido ? 'sidebar-recolhida' : ''}`}
     onClick={(event) => {
         if (window.innerWidth < 992) return;
-        if (event.target.closest('button, a, input, select, textarea, [role="button"]')) return;
+        if (
+    event.target !== event.currentTarget &&
+    !event.target.matches('.sidebar-nav, .nav-group, .sidebar-footer')
+) return;
         setRecolhido(v => !v);
         setMostrarNotificacoes(false);
     }}
@@ -189,7 +195,8 @@ function Header({ setPagina, paginaAtual }) {
                     <button type="button" className="nav-collapse" title={recolhido ? 'Expandir menu' : 'Recolher menu'} aria-label={recolhido ? 'Expandir menu' : 'Recolher menu'} onClick={() => { setRecolhido(v => !v); setMostrarNotificacoes(false); }}>{recolhido ? <FiChevronsRight size={19} /> : <FiChevronsLeft size={19} />}</button>
                     <button type="button" className="nav-mobile-close" aria-label="Fechar menu" onClick={() => setMenuAberto(false)}><FiX size={20} /></button>
                 </div>
-                <div className="nav-workspace"><FiServer size={19} /><div><strong>{usuario?.estabelecimento_nome || 'Administração'}</strong><small>{usuario?.perfil}</small></div></div>
+                <div className="nav-workspace"><FiServer size={19} /><div><strong className="imp-social-tooltip" data-tooltip={usuario?.estabelecimento_nome || 'Administração'}>{usuario?.estabelecimento_nome || 'Administração'}</strong><small>{usuario?.perfil}</small></div></div>
+                {['dono','gerente'].includes(usuario?.perfil) && <BuscaGlobal onSelecionar={onBuscaGlobal} desktop/>}
                 <nav className="sidebar-nav" aria-label="Navegação principal">
                     {grupos.map(grupo => {
                         const itens = grupo.ids.map(id => itensMenu.find(item => item.id === id)).filter(Boolean);
@@ -197,9 +204,25 @@ function Header({ setPagina, paginaAtual }) {
                     })}
                 </nav>
                 <div className="sidebar-footer">
-                    {botao('configuracoes', 'Configurações', FiSettings)}
+                    
                     {botao('sobre', 'Sobre o Sistema', FiInfo)}
-                    <div className="nav-account"><div className="nav-avatar">{iniciais}</div><div className="nav-account-name"><strong>{usuario?.nome}</strong><small>{usuario?.perfil}</small></div>{sino()}</div>
+                    <div className="nav-account"><div className="nav-avatar">{iniciais}</div><div className="nav-account-name imp-social-tooltip" data-tooltip={usuario?.nome}>
+    <strong>{usuario?.nome}</strong>
+    <small>{usuario?.perfil}</small>
+</div>
+<div className="nav-account-actions">
+    <button
+        type="button"
+        className={`sidebar-bell nav-settings ${paginaAtual === 'configuracoes' ? 'active' : ''}`}
+        title="Configurações"
+        aria-label="Configurações"
+        aria-current={paginaAtual === 'configuracoes' ? 'page' : undefined}
+        onClick={() => navegar('configuracoes')}
+    >
+        <FiSettings size={19} />
+    </button>
+    {sino()}
+</div></div>
                     <button type="button" className="sidebar-btn sidebar-sair" title="Sair" aria-label="Sair" onClick={() => setModalLogout(true)}><FiLogOut size={19} /><span>Sair</span></button>
                 </div>
             </aside>

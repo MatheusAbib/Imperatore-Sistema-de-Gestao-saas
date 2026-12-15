@@ -24,5 +24,6 @@ export const comandasService = criarServico('/comandas');
 export const pedidosService = criarServico('/pedidos');
 export const authService = criarServico('/auth');
 export const ingredientesService = criarServico('/ingredientes');
+export const fornecedoresService = criarServico('/fornecedores');
 export const lotesService = criarServico('/lotes');
 export const logsService = criarServico('/logs');

@@ -1,3 +1,4 @@
+import '../../assets/css/TooltipSocial.css';
 import React from 'react';
 import {
     FiInfo,
@@ -17,20 +18,20 @@ function LoginFooter({ onSobre, onCopiarEmail }) {
             </div>
 
             <div className="il-footer-actions">
-                <button
+                <button data-tooltip="matheus.abib.ma@gmail.com"
                     type="button"
                     onClick={onCopiarEmail}
-                    className="il-footer-link"
+                    className="il-footer-link imp-social-tooltip"
                 >
                     <FiMail size={16} />
                     <span>E-mail</span>
                 </button>
 
-                <a
+                <a data-tooltip="(11) 97507-2008"
                     href="https://wa.me/5511975072008"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="il-footer-link"
+                    className="il-footer-link imp-social-tooltip"
                 >
                     <FiMessageCircle size={16} />
                     <span>Contato</span>

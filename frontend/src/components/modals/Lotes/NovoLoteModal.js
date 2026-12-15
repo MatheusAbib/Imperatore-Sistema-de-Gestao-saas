@@ -1,9 +1,14 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { fornecedoresService } from '../../../services/dominios';
 import { Button, FormField, Modal, ModalBody, ModalClose, ModalHeader } from '../../ui';
 import ModalForm from '../../ui/ModalForm';
+import OrientacaoCampo from '../../ui/OrientacaoCampo';
 import { FiX } from 'react-icons/fi';
 
-export default function NovoLoteModal({ dataCompra, dataValidade, handleIngredienteChange, handleSubmit, ingredienteId, ingredientes, loading, loteNome, quantidade, setDataCompra, setDataValidade, setLoteNome, setModalNovoLote, setQuantidade, unidadeSelecionada }) {
+export default function NovoLoteModal({ extras, setExtras, dataCompra, dataValidade, handleIngredienteChange, handleSubmit, ingredienteId, ingredientes, loading, loteNome, quantidade, setDataCompra, setDataValidade, setLoteNome, setModalNovoLote, setQuantidade, unidadeSelecionada }) {
+    const [fornecedores,setFornecedores]=useState([]);
+    const [erro,setErro]=useState(false);
+    useEffect(()=>{let ativo=true;fornecedoresService.get('/fornecedores').then(r=>{if(ativo)setFornecedores(r.data.filter(f=>!f.arquivado_em));}).catch(()=>{if(ativo)setErro(true);});return()=>{ativo=false;};},[]);
     return (
         <Modal className="modal" onClose={() => {
                                 setModalNovoLote(false);
@@ -21,9 +26,9 @@ export default function NovoLoteModal({ dataCompra, dataValidade, handleIngredie
                         <ModalBody className="modal-body">
                             <ModalForm onSubmit={handleSubmit}>
                                 <FormField className="form-group">
-                                    <label>Ingrediente *</label>
-                                    <select value={ingredienteId} onChange={handleIngredienteChange} required>
-                                        <option value="">Selecione um ingrediente</option>
+                                    <label>Insumo (opcional)</label>
+                                    <select value={ingredienteId || ''} onChange={handleIngredienteChange}>
+                                        <option value="">Cadastrar como lote independente</option>
                                         {ingredientes.map(ing => (
                                             <option key={ing.id} value={ing.id}>{ing.nome} ({ing.unidade})</option>
                                         ))}
@@ -41,7 +46,7 @@ export default function NovoLoteModal({ dataCompra, dataValidade, handleIngredie
                                             placeholder="Digite a quantidade"
                                         />
                                         <span className="unidade-badge">
-                                            {unidadeSelecionada || '?'}
+                                            {unidadeSelecionada || 'un'}
                                         </span>
                                     </div>
                                 </FormField>
@@ -54,17 +59,17 @@ export default function NovoLoteModal({ dataCompra, dataValidade, handleIngredie
                                     <input type="date" value={dataValidade} onChange={(e) => setDataValidade(e.target.value)} required />
                                 </FormField>
                                 <FormField className="form-group">
-                                    <label>Identificador do Lote (opcional)</label>
-                                    <input type="text" value={loteNome} onChange={(e) => setLoteNome(e.target.value)} placeholder="Ex: LOTE001, Fornecedor X" />
+                                    <label>Identificador do Lote *</label>
+                                    <input type="text" value={loteNome} onChange={(e) => setLoteNome(e.target.value)} required placeholder="Ex: LOTE001" />
                                 </FormField>
-                                <div className="imp-form-actions">
+                                <FormField><label>Custo por {unidadeSelecionada || 'unidade'} (R$)</label><input type="number" min="0" step="any" required placeholder="Ex: 15.90" value={extras.custo_unitario ?? ''} onChange={e=>setExtras({...extras,custo_unitario:e.target.value})}/><OrientacaoCampo titulo="Custo de aquisição">O valor pode ser sugerido pelo cadastro do insumo. Ajuste conforme o custo real deste lote.</OrientacaoCampo></FormField><details className="imp-extra"><summary>Informações complementares</summary><label>Data de recebimento<input type="date" value={extras.data_recebimento || ''} onChange={e=>setExtras({...extras,data_recebimento:e.target.value})}/></label><label>Fornecedor<select value={extras.fornecedor_id || ''} onChange={e=>setExtras({...extras,fornecedor_id:e.target.value,fornecedor:''})}><option value="">Sem fornecedor vinculado</option>{fornecedores.map(f=><option key={f.id} value={f.id}>{f.nome}</option>)}</select>{erro && <small>Não foi possível carregar fornecedores.</small>}</label><label>Observações<textarea placeholder="Ex: Informações sobre o recebimento" maxLength={500} value={extras.observacoes || ''} onChange={e=>setExtras({...extras,observacoes:e.target.value})}/></label></details><div className="imp-form-actions">
                                     <Button type="button" className="btn btn-secondary" onClick={() => {
                                         setModalNovoLote(false);
                                         setDataCompra('');
                                     }}>
                                         Cancelar
                                     </Button>
-                                    <Button type="submit" className="btn btn-success" disabled={loading || !ingredienteId || !(Number(quantidade) > 0) || !dataValidade}>
+                                    <Button type="submit" className="btn btn-success" disabled={loading || !(Number(quantidade) > 0) || !dataValidade || !String(loteNome ?? "").trim() || extras.custo_unitario === "" || extras.custo_unitario == null || Number(extras.custo_unitario) < 0}>
                                         {loading ? 'Registrando...' : 'Registrar Lote'}
                                     </Button>
                                 </div>

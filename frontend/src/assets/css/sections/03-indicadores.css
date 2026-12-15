@@ -33,7 +33,7 @@
 .status-card-value {
     font-size: 24px;
     font-weight: 700;
-    font-family: var(--font-title);
+    font-family: var(--font-body);
     color: var(--text-primary);
 }
 
@@ -84,7 +84,7 @@
 .stats-number {
     font-size: 32px;
     font-weight: 700;
-    font-family: var(--font-title);
+    font-family: var(--font-body);
     color: var(--primary);
 }
 
@@ -171,7 +171,7 @@
 .suggestion-item strong {
     display: block;
     margin-bottom: 6px;
-    font-family: var(--font-title);
+    font-family: var(--font-body);
 }
 
 .suggestion-item div {

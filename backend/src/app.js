@@ -33,6 +33,7 @@ app.use('/api/produtos', produtoRoutes);
 app.use('/api/ingredientes', ingredienteRoutes);
 app.use('/api', comandaRoutes);
 app.use('/api/lotes', loteRoutes);
+app.use('/api/fornecedores', require('./routes/fornecedorRoutes'));
 app.use('/api/notificacoes', notificacaoRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/logs', logRoutes);

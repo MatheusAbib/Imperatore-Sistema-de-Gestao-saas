@@ -9,16 +9,16 @@ O **Imperatore** é uma aplicação web de gestão voltada a restaurantes, bares
 
 O projeto centraliza informações operacionais e gerenciais, desde a composição e precificação dos produtos até o acompanhamento dos pedidos, fechamento de comandas e análise de vendas.
 
-> 🔗 **Acesse o projeto online:** (https://imperatore-zeta.vercel.app/)
+> **Acesse o projeto online:** (https://imperatore-zeta.vercel.app/)
 > **Documentação:** [Documento do projeto (PDF)](./doc/Imperatore-documento.pdf)
 
 ## Perfis de acesso
 
 | Perfil | Responsabilidades |
 | --- | --- |
-| Administrador | Gerenciamento global de estabelecimentos e usuários, indicadores administrativos, monitoramento operacional, relatórios e registros de atividades. |
-| Dono | Gestão do próprio estabelecimento, produtos, fichas técnicas, ingredientes, estoque, vendas, relatórios, funcionários e registros. |
-| Gerente | Gestão operacional, catálogo, estoque, indicadores de vendas, relatórios e registros do estabelecimento. |
+| Administrador | Gerenciamento global de estabelecimentos e usuários, cadastro de administradores, indicadores administrativos, monitoramento operacional, relatórios e registros de atividades. |
+| Dono | Gestão do próprio estabelecimento, produtos, fichas técnicas, ingredientes, fornecedores, lotes, estoque, vendas, relatórios, funcionários e registros. |
+| Gerente | Gestão operacional, catálogo, fornecedores, lotes, estoque, indicadores de vendas, relatórios e registros do estabelecimento. |
 | Atendente | Abertura de comandas, inclusão de pedidos, acompanhamento do preparo, entrega e fechamento de comandas. |
 | Cozinha | Organização dos pedidos por status, início do preparo, conclusão e acompanhamento de alertas. |
 
@@ -32,24 +32,58 @@ Todos os perfis possuem acesso às configurações da própria conta. O cadastro
 - Filtros por estabelecimento e período, com exportação dos resultados.
 - Consulta detalhada de estabelecimentos, dados cadastrais, operação e equipe.
 - Cadastro, edição e exclusão de usuários conforme as permissões aplicáveis.
+- Cadastro de novos administradores pelo painel administrativo, sem vínculo com estabelecimentos.
 - Monitoramento de comandas abertas e pedidos com atraso operacional.
 - Histórico de atividades com filtros e detalhes de cada registro.
 
 ### Gestão de produtos e fichas técnicas
 
-- Cadastro de produtos por categoria, preço de venda e ingredientes associados.
+- Cadastro de produtos por categoria, preço de venda e modalidade de controle de estoque: preparo, revenda ou sem controle de estoque.
+- Ficha técnica exclusiva dos produtos preparados e painel de controle de estoque para produtos de revenda.
+- Vinculação, alteração e desvinculação de itens de estoque da revenda, sem excluir seus cadastros.
+- Adição e desvinculação de insumos da ficha técnica por modais específicos.
 - Ficha técnica com quantidades de consumo, custos e indicadores de rentabilidade.
 - Consulta de produtos vinculados a um ingrediente e dos ingredientes de um produto.
 - Navegação direta entre fichas técnicas, ingredientes e lotes relacionados.
 - Cardápio operacional com visualização em grade ou lista.
+- Arquivamento, restauração e exclusão definitiva de produtos.
+- Calculadora de preço de venda com indicadores de custo, lucro bruto e margem.
+- Configuração dos indicadores de progresso dos produtos.
+- Produtos sem controle de estoque, com possibilidade de informar o custo manualmente e configurar produtos sem ficha técnica.
 
 ### Estoque e validade
 
 - Cadastro de ingredientes com unidade de aquisição, unidade de uso, custo médio e fator de conversão.
-- Registro de lotes com quantidade e data de validade.
+- Registro de lotes com quantidade, data de validade e custo de aquisição, com possibilidade de cadastro independente de um insumo.
+- Vinculação e desvinculação de lotes pelo detalhe do insumo, preservando saldo e movimentações.
+- Consulta do insumo associado ao lote e alteração do vínculo pela edição do lote.
+- Pesquisa de lotes por nome do insumo, identificador e saldo.
 - Distinção entre saldo registrado e saldo dentro da validade.
 - Indicadores e filtros para lotes vencidos, próximos do vencimento e regulares.
 - Consulta dos lotes e produtos relacionados a cada ingrediente.
+- Arquivamento, restauração e exclusão definitiva de ingredientes.
+- Reposição rápida de estoque a partir dos ingredientes, com seleção de fornecedor.
+- Recebimento simultâneo de múltiplos lotes em uma única operação.
+- Retirada parcial ou total de lotes, inclusive a partir dos detalhes do ingrediente.
+- Registro de motivo e responsável pelas retiradas, com histórico de movimentações.
+- Correção de informações de lotes cadastrados incorretamente.
+- Filtros, paginação e consulta detalhada dos registros de lotes.
+
+### Gestão de fornecedores
+
+- Cadastro, consulta e edição de fornecedores, com validação e máscaras de CPF e CNPJ.
+- Arquivamento e restauração de fornecedores.
+- Associação de fornecedores aos lotes recebidos e às operações de reposição.
+- Histórico de fornecimento com ingredientes, lotes, datas, quantidades recebidas, saldos e custos unitários.
+
+### Busca global e navegação integrada
+
+- Pesquisa de produtos, ingredientes, lotes e fornecedores em uma interface centralizada.
+- Resultados agrupados por tipo de registro, com pesquisa insensível a acentos.
+- Navegação direta para os detalhes dos registros encontrados.
+- Acesso pelo menu lateral, pela interface móvel e pelo atalho `Ctrl + K`.
+- Navegação por teclado entre resultados e confirmação com Enter.
+- Disponibilidade da busca restrita aos perfis Dono e Gerente na interface.
 
 ### Atendimento e cozinha
 
@@ -93,6 +127,114 @@ A autenticação utiliza JWT, enquanto os middlewares verificam a identidade e a
 
 As consultas SQL utilizam parâmetros vinculados por meio do `mysql2`, evitando a concatenação direta de valores fornecidos pelos usuários.
 
+### Modelagem de produtos, insumos, lotes e fornecedores
+
+A separação entre catálogo comercial e estoque físico é fundamental para o funcionamento do Imperatore. Um produto representa aquilo que o estabelecimento comercializa; um insumo representa aquilo que mantém em estoque; um lote representa uma parcela física desse estoque, com origem, saldo, custo e validade próprios.
+
+| Registro | Responsabilidade | Exemplo |
+| --- | --- | --- |
+| Produto | Item comercializado, com preço de venda e modalidade de estoque. | Bife à milanesa, Coca-Cola 350 ml |
+| Insumo | Item de estoque, utilizado no preparo ou na revenda. | Arroz cru, bife bovino, Coca-Cola em lata |
+| Lote | Quantidade recebida ou remanescente de um item de estoque. | 15 kg de arroz com validade em abril de 2027 |
+| Fornecedor | Origem comercial dos lotes adquiridos. | Distribuidora de alimentos |
+| Movimentação | Registro de entrada, saída ou ajuste de um lote. | Retirada de 2 kg por perda |
+
+O termo **insumo** abrange tanto matérias-primas quanto mercadorias prontas para revenda. Portanto, a presença de Coca-Cola no catálogo e no estoque não representa duplicação indevida: são registros com responsabilidades distintas. O produto contém o preço de venda; o insumo concentra os dados de estoque e aquisição.
+
+#### Relacionamentos e cardinalidades
+
+```mermaid
+erDiagram
+    PRODUTO ||--o{ VINCULO_PRODUTO_INSUMO : possui
+    INSUMO ||--o{ VINCULO_PRODUTO_INSUMO : integra
+    INSUMO o|--o{ LOTE : agrupa
+    FORNECEDOR o|--o{ LOTE : fornece
+    LOTE ||--o{ MOVIMENTACAO_ESTOQUE : registra
+```
+
+O diagrama é conceitual: `VINCULO_PRODUTO_INSUMO` representa a associação intermediária entre produtos e insumos, e não necessariamente o nome físico da tabela no MySQL.
+
+| Relacionamento | Regra |
+| --- | --- |
+| Produto → Insumo | Vários insumos no preparo; no máximo um item de estoque na revenda; nenhum vínculo necessário na modalidade sem controle. |
+| Insumo → Produto | Pode participar de vários produtos, inclusive de diferentes fichas técnicas. |
+| Insumo → Lote | Zero ou muitos lotes. |
+| Lote → Insumo | Zero ou um insumo. Um lote independente não compõe o saldo de nenhum insumo. |
+| Fornecedor → Lote | Zero ou muitos lotes. |
+| Lote → Fornecedor | Zero ou um fornecedor. |
+| Lote → Movimentação | Zero ou muitas movimentações; cada movimentação pertence a um lote. |
+
+#### Modalidades de produtos
+
+```mermaid
+flowchart TD
+    P[Produto] --> M{Modalidade}
+    M --> A[Preparo]
+    M --> B[Revenda]
+    M --> C[Sem controle de estoque]
+    A --> D[Ficha técnica: vários insumos]
+    B --> E[Controle de estoque: um item vinculado]
+    D --> F[Lotes dos respectivos insumos]
+    E --> G[Lotes do item de revenda]
+    C --> H[Custo manual, quando informado]
+```
+
+**Preparo:** um prato de frango com arroz utiliza uma ficha técnica que determina quanto de cada insumo é consumido por porção. A disponibilidade depende de todos os componentes necessários, e o custo é a soma dos custos proporcionais.
+
+**Revenda:** uma lata de Coca-Cola é comercializada sem transformação. O produto é vinculado ao item de estoque correspondente, com a quantidade consumida por venda. Não necessita de uma receita; sua aba de controle de estoque apresenta disponibilidade, custo de aquisição, saldo e validade. O vínculo pode ser criado, substituído ou removido.
+
+**Sem controle de estoque:** representa itens cuja comercialização não depende da baixa de lotes. O custo pode ser informado manualmente, conforme a configuração do produto.
+
+#### Composição do estoque de um insumo
+
+```mermaid
+flowchart LR
+    I[Arroz cru] --> L1[Lote 001: 10 kg]
+    I --> L2[Lote 002: 15 kg]
+    I --> L3[Lote 003: 20 kg]
+    L1 --> T[Saldo registrado: 45 kg]
+    L2 --> T
+    L3 --> T
+    style I fill:#b85a3a,color:#fff,stroke:#91452d
+    style T fill:#e6eddf,color:#344b28,stroke:#82966f
+```
+
+Neste exemplo, o insumo possui 45 kg distribuídos em três lotes. Se o lote de 10 kg estiver vencido, o saldo registrado continua sendo 45 kg, mas o saldo válido será de 35 kg. O vencimento não apaga o registro nem representa automaticamente uma retirada física.
+
+A coluna `ingrediente_id` de `lotes` representa um único vínculo, que pode ser nulo para lotes independentes. Um lote não pode compor simultaneamente o estoque de dois insumos.
+
+#### Cadeia de abastecimento e consumo
+
+```mermaid
+flowchart LR
+    F[Fornecedor] -->|Fornece| L[Lote]
+    L -->|Compõe saldo| I[Insumo]
+    I -->|Ficha técnica ou revenda| P[Produto]
+    P -->|Comercialização| V[Venda]
+    V -.->|Consumo previsto| I
+    I -.->|Baixa FEFO| L
+    L --> H[Histórico de movimentações]
+```
+
+O abastecimento ocorre do fornecedor para os lotes, que compõem o estoque dos insumos. A comercialização percorre a cadeia no sentido inverso: o produto determina os insumos necessários e a rotina de baixa identifica os lotes válidos correspondentes. A associação entre produto e lote é indireta, evitando que seja necessário reconfigurar o produto a cada reposição.
+
+Por exemplo, um produto de revenda vinculado a Coca-Cola em lata, com consumo de uma unidade por venda, pode ter dois lotes válidos com 24 e 36 unidades. Sua disponibilidade estimada é de 60 vendas. Quando um lote se esgota, os demais continuam compondo o estoque do mesmo item.
+
+Para um produto preparado, a disponibilidade estimada é limitada pelo insumo que permite produzir menos porções. Se houver 18 kg de frango e 15 kg de arroz, e cada porção utilizar 200 g de frango e 80 g de arroz, esses dois componentes permitem respectivamente 90 e 187 porções completas. Considerando apenas esses componentes, o limite é de 90 porções. A estimativa não desconta reservas ou pedidos pendentes.
+
+#### Vinculação, desvinculação e integridade referencial
+
+Vincular registros estabelece uma associação, não cria uma cópia do cadastro. Desvincular remove a associação, não equivale a excluir o registro físico.
+
+- **Produto preparado:** desvincular um insumo remove sua participação na ficha técnica, sem apagar o insumo ou seus lotes.
+- **Produto de revenda:** desvincular o item de estoque remove a referência utilizada para calcular disponibilidade e custo de aquisição. A configuração precisa ser revista antes de retomar a venda com controle de estoque.
+- **Lote:** desvincular mantém o lote independente, com seu saldo, validade, fornecedor e movimentações. O saldo deixa de compor o estoque do insumo anterior.
+- **Alteração de vínculo:** substitui o insumo associado ao lote. O saldo passa a compor o novo insumo; os custos médios dos insumos afetados devem refletir a alteração. A compatibilidade entre unidades de medida precisa ser respeitada para evitar transferências incoerentes.
+
+A navegação entre registros relacionados permite consultar os insumos de um produto, os lotes e produtos de um insumo e o insumo associado a um lote. Os formulários de vínculo e as confirmações de desvínculo seguem a estrutura de modais compartilhados, preservando o contexto da consulta anterior.
+
+**Cascata de consumo não é cascata de exclusão.** A primeira descreve a propagação operacional da venda até os lotes. A segunda é uma regra de integridade referencial do MySQL (`ON DELETE CASCADE`). Na estrutura apresentada do banco, a exclusão física de um insumo pode excluir seus lotes associados, e a exclusão física de um lote pode excluir suas movimentações. Por isso, desvincular ou arquivar é diferente de excluir definitivamente. A exclusão definitiva deve considerar os registros dependentes e as restrições existentes no banco.
+
 ### Cálculo de custos por ficha técnica
 
 O sistema distingue a unidade de aquisição da unidade utilizada na preparação. O fator de conversão permite calcular o custo proporcional de cada ingrediente.
@@ -109,13 +251,33 @@ Exemplo: um ingrediente adquirido por R$ 20,00 por quilograma, com fator de conv
 
 A associação entre produtos e ingredientes é representada por uma tabela relacional intermediária, permitindo reutilizar ingredientes em diferentes fichas técnicas e consultar seus vínculos nos dois sentidos.
 
-Os indicadores de rentabilidade representam estimativas baseadas nos custos cadastrados dos ingredientes, não lucro líquido contábil.
+Na revenda, o custo estimado por venda corresponde ao custo por unidade de uso do item vinculado multiplicado pela quantidade consumida por venda. A disponibilidade é calculada dividindo o saldo válido, convertido para a unidade de uso, pela quantidade por venda e arredondando para baixo. Na ausência de vínculo, esses indicadores não podem ser calculados a partir do estoque.
+
+A calculadora de preços utiliza os custos do produto para auxiliar na definição do preço de venda e na análise da margem bruta. Produtos sem ficha técnica podem utilizar um custo informado manualmente, conforme sua configuração. A modalidade sem controle de estoque permite representar produtos cuja comercialização não depende da baixa de ingredientes.
+
+Os indicadores de rentabilidade representam estimativas baseadas nos custos cadastrados dos ingredientes ou nos custos manuais, quando aplicáveis, não lucro líquido contábil.
 
 ### Estoque por lotes e consistência de dados
 
 Os lotes mantêm quantidades e validades independentes, permitindo identificar quais parcelas do estoque permanecem utilizáveis.
 
 A rotina de baixa de estoque disponível no backend prioriza lotes válidos com vencimento mais próximo (FEFO — First Expired, First Out). Utiliza transação MySQL e bloqueio de registros com `SELECT ... FOR UPDATE` para proteger a atualização concorrente dos saldos.
+
+O recebimento simultâneo de lotes utiliza uma única transação no banco de dados, evitando a confirmação parcial do conjunto em caso de falha. Cada lote conserva sua identificação, quantidade, validade e vínculo com o fornecedor, quando informado.
+
+As retiradas manuais permitem reduzir parcialmente o saldo ou retirar toda a quantidade disponível de um lote. O histórico de movimentações registra as entradas e saídas, incluindo o motivo e o responsável pelas retiradas, permitindo acompanhar as alterações de estoque.
+
+### Fornecedores e ciclo de vida dos cadastros
+
+Os fornecedores são relacionados aos lotes, permitindo consultar o histórico de abastecimento a partir dos registros de estoque. O histórico distingue a quantidade originalmente recebida do saldo atual do lote, além de apresentar informações de custo e datas.
+
+Produtos, ingredientes e fornecedores possuem operações de arquivamento e restauração, permitindo retirar registros das listagens ativas sem recorrer imediatamente à exclusão física. Produtos e ingredientes também possuem operações de exclusão definitiva, sujeitas às regras aplicáveis aos registros relacionados.
+
+### Pesquisa integrada
+
+A busca global consulta os serviços dos módulos de produtos, ingredientes, lotes e fornecedores de forma concorrente. Os resultados são organizados por categoria e filtrados mediante normalização textual, permitindo localizar termos independentemente de acentos. A seleção de um resultado direciona o usuário ao registro correspondente, integrando a navegação entre módulos.
+
+O componente de busca é disponibilizado na interface apenas para donos e gerentes. As permissões de acesso aos dados continuam sendo responsabilidade dos endpoints da API.
 
 ### Ciclo de vida dos pedidos
 
@@ -155,15 +317,15 @@ A recuperação de senha integra a API de e-mails transacionais do Brevo e segue
 5. A redefinição valida o token e a senha, bloqueia os registros envolvidos e atualiza o hash bcrypt dentro de uma transação.
 6. Os tokens de recuperação da conta são invalidados e a versão da sessão é incrementada, invalidando os JWT anteriores.
 
-Há limitação de solicitações por IP e endereço de e-mail. Os formulários de criação e alteração de senha compartilham validação visual de comprimento mínimo e confirmação de senha. Login, logout e expiração da sessão possuem notificações próprias.
+Há limitação de solicitações por IP e endereço de e-mail. Os formulários de criação e alteração de senha compartilham validação visual de comprimento mínimo e confirmação de senha. Login, logout e expiração da sessão possuem notificações próprias. O cadastro administrativo de novos administradores utiliza o mesmo padrão de confirmação de senha e comprimento mínimo de seis caracteres, com validação no servidor e verificação de e-mail duplicado.
 
 ### Componentização e experiência de uso
 
-O frontend reutiliza componentes para botões, campos, tabelas, filtros, paginação, indicadores, estados vazios e carregamento. Os modais compartilham estrutura de cabeçalho, conteúdo, rodapé e fechamento, com gerenciamento de foco e empilhamento.
+O frontend reutiliza componentes para botões, campos, tabelas, filtros, paginação, indicadores, estados vazios e carregamento. Os modais compartilham estrutura de cabeçalho, conteúdo, rodapé e fechamento, com gerenciamento de foco e empilhamento. A busca global também utiliza um modal separado do componente de navegação, reutilizando a estrutura compartilhada. O empilhamento permite abrir formulários a partir de detalhes de registros, preservando o contexto do modal anterior.
 
 O contexto de autenticação centraliza o estado da sessão, enquanto os serviços HTTP encapsulam a comunicação com a API. Utilitários compartilhados concentram formatação, máscaras, paginação e geração de relatórios.
 
-A interface utiliza CSS responsivo, estados de carregamento estruturados, notificações e padrões visuais consistentes para ações de gravação, edição e exclusão.
+A interface utiliza CSS responsivo, estados de carregamento estruturados, notificações e padrões visuais consistentes para ações de gravação, edição e exclusão. Os vínculos de estoque e ficha técnica utilizam formulários em modais separados e confirmações de desvinculação, em vez de alertas nativos do navegador. Os nomes dos registros relacionados funcionam como pontos de navegação entre detalhes. Os filtros e contadores das listagens seguem um padrão compartilhado.
 
 ### Exportação de documentos
 

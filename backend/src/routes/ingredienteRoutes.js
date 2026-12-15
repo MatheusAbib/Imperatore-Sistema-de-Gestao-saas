@@ -8,6 +8,12 @@ const {
     deletarIngrediente
 } = require('../controllers/ingredienteController');
 
+const {
+    arquivarInsumo,
+    restaurarInsumo,
+    excluirInsumoDefinitivamente
+} = require('../controllers/arquivamentoInsumoController');
+
 const router = express.Router();
 
 router.use(autenticar, autenticar.permitir('dono', 'gerente'));
@@ -23,6 +29,8 @@ router.get('/:id/produtos', async (req,res,next) => {
     } catch(error) { next(error); }
 });
 router.put('/:id', atualizarIngrediente);
-router.delete('/:id', deletarIngrediente);
+router.patch('/:id/restaurar', restaurarInsumo);
+router.delete('/:id/definitivo', excluirInsumoDefinitivamente);
+router.delete('/:id', arquivarInsumo);
 
 module.exports = router;

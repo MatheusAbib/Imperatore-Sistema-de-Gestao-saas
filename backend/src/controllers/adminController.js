@@ -289,20 +289,65 @@ async function listarUsuariosPorEstabelecimento(req, res) {
 
 async function criarUsuarioAdmin(req, res) {
     try {
-        const { nome, email, senha, perfil, estabelecimento_id } = req.body;
-        const bcrypt = require('bcryptjs');
-        const senhaHash = await bcrypt.hash(senha, 10);
-        const [result] = await db.execute(
-            'INSERT INTO usuarios (nome, email, senha, perfil, estabelecimento_id) VALUES (?, ?, ?, ?, ?)',
-            [nome, email, senhaHash, perfil || 'atendente', estabelecimento_id]
+        const nome = String(req.body.nome || '').trim();
+        const email = String(req.body.email || '').trim().toLowerCase();
+        const { senha } = req.body;
+        const perfil = req.body.perfil || 'atendente';
+        const estabelecimento_id = perfil === 'admin' ? null : req.body.estabelecimento_id;
+
+        if (!nome || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({ mensagem: 'Informe um nome e e-mail válidos' });
+        }
+
+        if (!['admin', 'dono', 'gerente', 'atendente', 'cozinha'].includes(perfil)) {
+            return res.status(400).json({ mensagem: 'Perfil inválido' });
+        }
+
+        if (typeof senha !== 'string' || senha.length < 6 || Buffer.byteLength(senha, 'utf8') > 72) {
+            return res.status(400).json({ mensagem: 'Informe uma senha válida com pelo menos 6 caracteres' });
+        }
+
+        if (perfil !== 'admin' && !estabelecimento_id) {
+            return res.status(400).json({ mensagem: 'Informe o estabelecimento' });
+        }
+
+        const [existentes] = await db.execute(
+            'SELECT id FROM usuarios WHERE email = ? LIMIT 1',
+            [email]
         );
 
-        await logAction(req.usuarioId, estabelecimento_id, 'Admin', 'Criou Usuário', `Criou usuário "${nome}" (${email})`, req.ip);
+        if (existentes.length) {
+            return res.status(409).json({ mensagem: 'Este e-mail já está cadastrado' });
+        }
 
-        res.status(201).json({ id: result.insertId, mensagem: 'Usuário criado com sucesso' });
+        const bcrypt = require('bcryptjs');
+        const senhaHash = await bcrypt.hash(senha, 10);
+
+        const [result] = await db.execute(
+            'INSERT INTO usuarios (nome, email, senha, perfil, estabelecimento_id) VALUES (?, ?, ?, ?, ?)',
+            [nome, email, senhaHash, perfil, estabelecimento_id]
+        );
+
+        await logAction(
+            req.usuarioId,
+            estabelecimento_id,
+            'Admin',
+            perfil === 'admin' ? 'Criou Administrador' : 'Criou Usuário',
+            `Criou usuário "${nome}" (${email})`,
+            req.ip
+        );
+
+        return res.status(201).json({
+            id: result.insertId,
+            mensagem: 'Usuário criado com sucesso'
+        });
     } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({ mensagem: 'Este e-mail já está cadastrado' });
+        }
+
         console.error('Erro ao criar usuario:', error);
-        res.status(500).json({ mensagem: 'Erro ao criar usuário' });
+        return res.status(500).json({ mensagem: 'Erro ao criar usuário' });
     }
 }
 

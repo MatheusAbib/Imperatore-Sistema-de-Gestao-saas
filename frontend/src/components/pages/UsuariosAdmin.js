@@ -1,3 +1,6 @@
+import CriarAdministradorModal from '../modals/UsuariosAdmin/CriarAdministradorModal';
+import { FiUserPlus } from 'react-icons/fi';
+import { correspondeBusca } from '../../utils/busca';
 import DetalhesRegistroModal from '../modals/DetalhesRegistroModal';
 import '../../assets/css/DetalhesRegistros.css';
 import { SkeletonTable, SkeletonFilters } from '../ui/Skeleton';
@@ -12,6 +15,7 @@ import { FiEye, FiUsers, FiUser, FiSearch, FiServer, FiX } from 'react-icons/fi'
 import { toast } from 'react-toastify';
 
 function UsuariosAdmin() {
+    const [modalCriacao, setModalCriacao] = useState(false);
     const [selecionado, setSelecionado] = useState(null);
     const [usuarios, setUsuarios] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -112,9 +116,9 @@ function UsuariosAdmin() {
     };
 
     const usuariosFiltrados = usuarios.filter(u => (!perfilFiltro || u.perfil === perfilFiltro) && (!estFiltro || u.estabelecimento_nome === estFiltro) && (
-        u.nome.toLowerCase().includes(busca.toLowerCase()) ||
-        u.email.toLowerCase().includes(busca.toLowerCase()) ||
-        (u.estabelecimento_nome && u.estabelecimento_nome.toLowerCase().includes(busca.toLowerCase()))
+        correspondeBusca(u.nome, busca) ||
+        correspondeBusca(u.email, busca) ||
+        (u.estabelecimento_nome && correspondeBusca(u.estabelecimento_nome, busca))
     ));
 
 
@@ -126,7 +130,22 @@ function UsuariosAdmin() {
                     <h1>Usuários do Sistema</h1>
                     <p className="text-muted">Visualize todos os usuários organizados por estabelecimento</p>
                 </div>
+                            <button type="button" className="btn btn-primary" onClick={() => setModalCriacao(true)}>
+                    <FiUserPlus size={18}/> Novo administrador
+                </button>
             </PageHeader>
+            {modalCriacao && (
+                <CriarAdministradorModal
+                    onClose={() => setModalCriacao(false)}
+                    onCriado={() => {
+                        setModalCriacao(false);
+                        setBusca('');
+                        setEstFiltro('');
+                        setPerfilFiltro('admin');
+                        carregarUsuarios();
+                    }}
+                />
+            )}
 
 <Card className="card">
     {loading ? (

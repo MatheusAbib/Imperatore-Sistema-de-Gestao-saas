@@ -201,7 +201,7 @@
 
 .isp-audience h4 {
     color: var(--il-text);
-    font-family: var(--font-title);
+    font-family: var(--font-body);
     font-size: 19px;
     margin-bottom: 4px;
 }
@@ -352,7 +352,7 @@
 
 .isp-step-number {
     color: #b08b5b;
-    font-family: var(--font-title);
+    font-family: var(--font-body);
     font-size: 27px;
     line-height: 1;
 }

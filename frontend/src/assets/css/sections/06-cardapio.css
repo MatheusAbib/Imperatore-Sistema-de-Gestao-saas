@@ -54,7 +54,7 @@
     font-weight: 700;
     color: var(--green-hover);
     margin-top: 10px;
-    font-family: var(--font-title);
+    font-family: var(--font-body);
 }
 
 .cardapio-list {
@@ -100,7 +100,7 @@
     font-size: 18px;
     font-weight: 700;
     color: var(--green-hover);
-    font-family: var(--font-title);
+    font-family: var(--font-body);
     margin: 0;
 }
 

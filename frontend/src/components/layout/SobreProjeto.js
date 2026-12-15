@@ -11,23 +11,29 @@ import {
     FiGithub,
     FiLinkedin,
     FiArrowRight,
+    FiTruck,
+    FiSearch,
     FiCheckCircle
 } from 'react-icons/fi';
 import '../../assets/css/SobreProjeto.css';
+import '../../assets/css/TooltipSocial.css';
 
 const recursos = [
-    { icon: FiTrendingUp, titulo: "Custos e rentabilidade", descricao: "Monte fichas técnicas com quantidades e conversões de unidades. Compare o custo dos ingredientes com o preço de venda para avaliar margens.", cor: "terracota" },
-    { icon: FiPackage, titulo: "Estoque por lotes", descricao: "Consulte ingredientes, lotes, saldos e vencimentos. Identifique produtos próximos da validade e planeje melhor suas compras.", cor: "verde" },
-    { icon: FiClipboard, titulo: "Comandas e atendimento", descricao: "Abra comandas por mesa e cliente, registre produtos e observações e confirme entregas. O fechamento só é permitido após a entrega de todos os pedidos.", cor: "dourado" },
-    { icon: FiCoffee, titulo: "Painel da cozinha", descricao: "Receba pedidos do atendimento, atualize as etapas de preparo e avise o atendente quando um pedido pronto estiver aguardando retirada.", cor: "azul" },
-    { icon: FiUsers, titulo: "Equipes e permissões", descricao: "Cadastre funcionários e defina permissões conforme suas responsabilidades. Consulte o histórico de ações para acompanhar a operação.", cor: "roxo" },
-    { icon: FiFileText, titulo: "Vendas e relatórios", descricao: "Consulte o faturamento das comandas fechadas, os produtos mais vendidos e as margens estimadas. Exporte relatórios em PDF ou Excel.", cor: "marrom" }
+    { icon: FiTrendingUp, titulo: 'Conheça a rentabilidade do seu cardápio', descricao: 'Descubra quanto custa preparar cada produto, compare custos e preços de venda e simule novas margens antes de alterar o cardápio.', cor: 'terracota' },
+    { icon: FiPackage, titulo: 'Reduza perdas de estoque', descricao: 'Acompanhe quantidades disponíveis e datas de validade. Identifique mercadorias próximas do vencimento e organize suas reposições.', cor: 'verde' },
+    { icon: FiCoffee, titulo: 'Organize seus produtos', descricao: 'Gerencie alimentos preparados, mercadorias para revenda e produtos que não precisam de controle de estoque em um mesmo catálogo.', cor: 'dourado' },
+    { icon: FiTruck, titulo: 'Acompanhe suas compras', descricao: 'Cadastre fornecedores, registre recebimentos e consulte o histórico de abastecimento para planejar melhor suas próximas compras.', cor: 'azul' },
+    { icon: FiClipboard, titulo: 'Simplifique o atendimento', descricao: 'Organize comandas por mesa, registre pedidos e observações e acompanhe os itens até a entrega ao cliente.', cor: 'marrom' },
+    { icon: FiCoffee, titulo: 'Conecte atendimento e cozinha', descricao: 'Permita que a cozinha acompanhe os pedidos recebidos e informe quando estiverem prontos, reduzindo falhas de comunicação.', cor: 'terracota' },
+    { icon: FiUsers, titulo: 'Distribua responsabilidades', descricao: 'Organize sua equipe com acessos adequados às funções de cada funcionário e acompanhe as atividades realizadas.', cor: 'roxo' },
+    { icon: FiFileText, titulo: 'Entenda suas vendas', descricao: 'Identifique os produtos mais vendidos, acompanhe o faturamento, o ticket médio e as margens estimadas. Exporte relatórios em PDF e Excel.', cor: 'verde' },
+    { icon: FiSearch, titulo: 'Encontre informações rapidamente', descricao: 'Localize produtos, insumos, lotes e fornecedores sem precisar percorrer diferentes telas para encontrar um cadastro.', cor: 'azul' }
 ];
 
 const etapas = [
     {
         titulo: 'Cadastre e planeje',
-        descricao: 'Defina ingredientes, conversões, fichas técnicas, preços e equipes.'
+        descricao: 'Organize seu cardápio, cadastre fornecedores, registre mercadorias e defina os acessos da equipe.'
     },
     {
         titulo: 'Atenda e prepare',
@@ -35,7 +41,7 @@ const etapas = [
     },
     {
         titulo: 'Analise os resultados',
-        descricao: 'Acompanhe estoque, faturamento e margens para orientar compras e preços.'
+        descricao: 'Acompanhe o estoque, identifique seus produtos mais vendidos e utilize os resultados para orientar compras e preços.'
     }
 ];
 
@@ -152,13 +158,16 @@ function SobreProjeto({ aberto, onClose, onCopiarEmail }) {
                                 <p>
                                     O Imperatore é um sistema de gestão
                                     desenvolvido para restaurantes, bares
-                                    e cafés. Reúne estoque, cardápio, custos, atendimento, cozinha e vendas em um único ambiente.
+                                    e cafés. Reúne compras, fornecedores, estoque, cardápio, custos, atendimento, cozinha e vendas em um único ambiente.
                                 </p>
 
-                                <p>
-                                    Com a gestão, o atendimento e a cozinha
-                                    conectados, você acompanha a operação
-                                    do estabelecimento, acompanha validades, identifica oportunidades de reduzir desperdícios e consulta os resultados das vendas.
+                                                                <p>
+                                    Em vez de manter informações espalhadas
+                                    entre planilhas, anotações e diferentes
+                                    ferramentas, você pode acompanhar a
+                                    operação em um único lugar, entender
+                                    seus custos e identificar situações que
+                                    precisam de atenção.
                                 </p>
                             </div>
 
@@ -234,12 +243,36 @@ function SobreProjeto({ aberto, onClose, onCopiarEmail }) {
                             </div>
                         </section>
 
-                        <section className="isp-section">
-                            <div className="isp-section-heading"><h3>Exemplos de uso no dia a dia</h3></div>
+                                                <section className="isp-section">
+                            <div className="isp-section-heading">
+                                <h3>Como o Imperatore pode ajudar seu negócio</h3>
+                                <p>Situações comuns de restaurantes, bares e cafés.</p>
+                            </div>
                             <div className="isp-resources">
-                                <article className="isp-resource isp-terracota"><h4>Conversão de unidades</h4><p>Transforme unidades de compra em unidades de uso para calcular o custo de cada porção. Por exemplo, 1 kg de carne de R$ 29 dividido em 10 porções custa R$ 2,90 por porção.</p></article>
-                                <article className="isp-resource isp-verde"><h4>Histórico de vendas</h4><p>O preço registrado na venda preserva o faturamento histórico mesmo após alterações no cardápio. As margens estimadas consideram os custos cadastrados, não todas as despesas do negócio.</p></article>
-                                <article className="isp-resource isp-dourado"><h4>Comunicação entre equipes</h4><p>Se um pedido pronto estiver aguardando retirada, a cozinha pode enviar um alerta. O atendente identifica a mesa e o item destacado até confirmar a entrega.</p></article>
+                                <article className="isp-resource isp-terracota">
+                                    <h4>Seu hambúrguer está dando retorno?</h4>
+                                    <p>Se um hambúrguer custa R$ 6,25 em ingredientes e é vendido por R$ 25,00, você consegue visualizar a diferença de R$ 18,75 antes das demais despesas. Assim, pode avaliar se o preço praticado faz sentido.</p>
+                                </article>
+                                <article className="isp-resource isp-verde">
+                                    <h4>Evite perder mercadorias</h4>
+                                    <p>Ao receber diferentes lotes de um mesmo ingrediente, acompanhe separadamente suas validades e quantidades. Identifique o que precisa ser utilizado primeiro e planeje novas compras.</p>
+                                </article>
+                                <article className="isp-resource isp-azul">
+                                    <h4>Saiba quando repor suas bebidas</h4>
+                                    <p>Se você recebeu 24 latas de refrigerante e vendeu cinco, acompanhe as 19 unidades restantes no estoque vinculado. Isso facilita o planejamento das próximas reposições.</p>
+                                </article>
+                                <article className="isp-resource isp-dourado">
+                                    <h4>Melhore a comunicação da equipe</h4>
+                                    <p>O atendente registra o pedido e a cozinha acompanha o preparo. Quando estiver pronto, a equipe de atendimento recebe a atualização e pode organizar a entrega.</p>
+                                </article>
+                                <article className="isp-resource isp-roxo">
+                                    <h4>Conheça seus produtos mais vendidos</h4>
+                                    <p>Compare os resultados do cardápio em diferentes períodos. Identifique quais produtos têm maior procura e quais merecem uma revisão de preço ou disponibilidade.</p>
+                                </article>
+                                <article className="isp-resource isp-marrom">
+                                    <h4>Mantenha suas compras organizadas</h4>
+                                    <p>Consulte os fornecedores responsáveis pelas mercadorias recebidas e acompanhe custos, datas e quantidades de compras anteriores, sem depender de anotações separadas.</p>
+                                </article>
                             </div>
                         </section>
                         <section className="isp-developer">
@@ -260,6 +293,8 @@ function SobreProjeto({ aberto, onClose, onCopiarEmail }) {
                                     type="button"
                                     onClick={onCopiarEmail}
                                     aria-label="E-mail"
+                                    className="imp-social-tooltip"
+                                    data-tooltip="matheus.abib.ma@gmail.com"
                                     tabIndex={aberto ? 0 : -1}
                                 >
                                     <FiMail size={19} />
@@ -270,6 +305,8 @@ function SobreProjeto({ aberto, onClose, onCopiarEmail }) {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label="GitHub"
+                                    className="imp-social-tooltip"
+                                    data-tooltip="@MatheusAbib"
                                     tabIndex={aberto ? 0 : -1}
                                 >
                                     <FiGithub size={19} />
@@ -280,6 +317,8 @@ function SobreProjeto({ aberto, onClose, onCopiarEmail }) {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label="LinkedIn"
+                                    className="imp-social-tooltip"
+                                    data-tooltip="Matheus Bilítardo Abib"
                                     tabIndex={aberto ? 0 : -1}
                                 >
                                     <FiLinkedin size={19} />

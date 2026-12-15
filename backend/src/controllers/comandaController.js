@@ -158,8 +158,13 @@ async function adicionarItem(req, res) {
     try {
         await connection.beginTransaction();
         const [comandas] = await connection.execute('SELECT * FROM comandas WHERE id=? AND estabelecimento_id=? AND status=\'aberta\' FOR UPDATE', [comanda_id, estabelecimento_id]);
-        const [produtos] = await connection.execute('SELECT * FROM produtos WHERE id=? AND estabelecimento_id=?', [produto_id, estabelecimento_id]);
+        const [produtos] = await connection.execute('SELECT * FROM produtos WHERE id=? AND estabelecimento_id=? AND arquivado_em IS NULL FOR UPDATE', [produto_id, estabelecimento_id]);
         if (!comandas.length || !produtos.length) { await connection.rollback(); return res.status(404).json({ mensagem: 'Comanda aberta ou produto não encontrado' }); }
+        if (Number(produtos[0].disponivel_venda) === 0) { await connection.rollback(); return res.status(409).json({mensagem:"Produto indisponível para venda"}); }
+        if (produtos[0].tipo_produto === 'revenda') {
+            const [vinculos] = await connection.execute('SELECT pi.ingrediente_id FROM produto_ingredientes pi JOIN ingredientes i ON i.id=pi.ingrediente_id WHERE pi.produto_id=? AND i.estabelecimento_id=? AND i.arquivado_em IS NULL', [produto_id, estabelecimento_id]);
+            if (vinculos.length !== 1) { await connection.rollback(); return res.status(409).json({mensagem:'Produto de revenda sem vínculo válido de estoque'}); }
+        }
         const [result] = await connection.execute('INSERT INTO pedidos (comanda_id,produto_id,quantidade,preco_unitario,criado_por,observacao,criado_por_nome) VALUES (?,?,?,?,?,?,?)', [comanda_id,produto_id,quantidade,produtos[0].preco_venda,usuario_id,observacao || null,req.usuario.nome]);
         pedidoId = result.insertId;
         await connection.execute('INSERT INTO status_pedido (pedido_id,status,criado_por,criado_por_nome) VALUES (?,?,?,?)', [pedidoId,'pendente',usuario_id,req.usuario.nome]);

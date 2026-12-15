@@ -1,3 +1,4 @@
+import { correspondeBusca } from '../../utils/busca';
 import { Skeleton, SkeletonCard, SkeletonTable, SkeletonFilters } from '../ui/Skeleton';
 import { paginarLista } from '../../utils/paginacao';
 import { produtosService, comandasService, pedidosService } from '../../services/dominios';
@@ -58,7 +59,7 @@ function Atendente() {
     const carregarProdutos = useCallback(async () => {
         try {
             const response = await produtosService.get('/produtos');
-            setProdutos(response.data);
+            setProdutos(response.data.filter(p=>Number(p.disponivel_venda ?? 1)===1));
         } catch (error) {
             console.error('Erro ao carregar produtos', error);
             toast.error('Erro ao carregar produtos');
@@ -260,8 +261,8 @@ function Atendente() {
 
     const comandasFiltradas = comandas.filter(c => (`${c.numero_mesa} ${c.nome_cliente || ''}`).toLowerCase().includes(buscaMesa.toLowerCase()) && (filtro === 'todas' || Number(c[filtro]) > 0)).sort((a,b) => Number(Number(b.alertas)>0) - Number(Number(a.alertas)>0) || Number(b.prontos > 0) - Number(a.prontos > 0) || new Date(a.created_at) - new Date(b.created_at));
     const produtosFiltrados = produtos.filter(p => (!categoria || p.categoria === categoria) && (
-        p.nome.toLowerCase().includes(busca.toLowerCase()) ||
-        (p.categoria && p.categoria.toLowerCase().includes(busca.toLowerCase()))
+        correspondeBusca(p.nome, busca) ||
+        (p.categoria && correspondeBusca(p.categoria, busca))
     ));
 
     const produtosPaginados = paginarLista(produtosFiltrados, paginaProdutos, itensPorPagina);

@@ -1,0 +1,142 @@
+.mov-page {
+    min-width: 0;
+}
+
+.mov-page .mov-table table {
+    min-width: 880px;
+}
+
+.mov-page .mov-table td {
+    vertical-align: middle;
+}
+
+.mov-atualizar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.mov-tipo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 86px;
+    padding: 5px 9px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.mov-tipo.entrada {
+    color: #527b5b;
+    background: rgba(82, 123, 91, .09);
+    border-color: rgba(82, 123, 91, .25);
+}
+
+.mov-tipo.saida {
+    color: #b0524c;
+    background: rgba(176, 82, 76, .09);
+    border-color: rgba(176, 82, 76, .25);
+}
+
+.mov-quantidade {
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.mov-quantidade.entrada {
+    color: #527b5b;
+}
+
+.mov-quantidade.saida {
+    color: #b0524c;
+}
+
+.mov-motivo {
+    display: block;
+    max-width: 260px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.mov-page .ativ-eye {
+    cursor: pointer;
+    transition: background-color .15s, border-color .15s;
+}
+
+.mov-page .ativ-eye:hover {
+    background: rgba(184, 90, 58, .08);
+    border-color: var(--primary);
+}
+
+.mov-vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 28px 16px;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+.mov-vazio > svg {
+    opacity: .65;
+    margin-bottom: 4px;
+}
+
+.mov-vazio strong {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.mov-vazio span {
+    font-size: 12px;
+}
+
+.mov-limite {
+    margin: 16px 0 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.mov-detalhes-modal .ativ-details {
+    gap: 16px;
+}
+
+.mov-detalhes-modal .ativ-details small {
+    color: var(--text-secondary);
+}
+
+.mov-detalhes-modal .ativ-description {
+    background: var(--bg-card);
+}
+
+@media (max-width: 600px) {
+    .mov-page .ativ-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mov-page .ativ-filters > .btn {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .mov-detalhes-modal .ativ-details {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 380px) {
+    .mov-page .ativ-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

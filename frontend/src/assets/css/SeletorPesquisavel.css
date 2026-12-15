@@ -1,0 +1,183 @@
+.sp-container {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+}
+
+.sp-container .sp-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 13px;
+    border: 1px solid var(--border-color, #d9d5d0);
+    border-radius: 7px;
+    background: var(--bg-card, #fff);
+    color: var(--text-primary, #333);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sp-trigger span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sp-trigger svg {
+    flex-shrink: 0;
+    color: var(--text-secondary, #777);
+}
+
+.sp-container .sp-trigger:hover:not(:disabled),
+.sp-container .sp-trigger.sp-aberto {
+    border-color: var(--primary, #b85a3a);
+}
+
+.sp-trigger:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.sp-placeholder {
+    color: var(--text-secondary, #777);
+}
+
+.sp-dropdown {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    min-width: 0;
+    margin-top: 6px;
+    padding: 8px;
+    border: 1px solid var(--border-color, #d9d5d0);
+    border-radius: 8px;
+    background: var(--bg-card, #fff);
+    box-sizing: border-box;
+}
+
+.sp-busca {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 11px;
+    min-height: 39px;
+    border: 1px solid var(--border-color, #d9d5d0);
+    border-radius: 6px;
+    color: var(--text-secondary, #777);
+}
+
+.sp-busca:focus-within {
+    border-color: var(--primary, #b85a3a);
+}
+
+.sp-busca svg {
+    flex-shrink: 0;
+}
+
+.sp-container .sp-busca input,
+.sp-container .sp-busca input:focus,
+.sp-container .sp-busca input:hover {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: 38px;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    font-size: 13px;
+}
+
+.sp-opcoes {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 220px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    margin-top: 8px;
+}
+
+.sp-container .sp-opcao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-primary, #333);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sp-container .sp-opcao:hover,
+.sp-container .sp-opcao.sp-selecionado {
+    background: #f3ebe5;
+    border-color: #e5d4c8;
+    color: var(--primary, #b85a3a);
+}
+
+.sp-opcao-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.sp-opcao-texto strong {
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.sp-opcao-texto small {
+    font-size: 11px;
+    color: var(--text-secondary, #777);
+}
+
+.sp-vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    padding: 24px 10px;
+    color: var(--text-secondary, #777);
+    font-size: 12px;
+    text-align: center;
+}
+
+.sp-rodape {
+    margin-top: 8px;
+    padding: 9px 4px 2px;
+    border-top: 1px solid var(--border-color, #d9d5d0);
+    font-size: 11px;
+    color: var(--text-secondary, #777);
+}
+
+.add-ingrediente-form:has(.sp-aberto) {
+    align-items: flex-start;
+}
+
+@media (max-width: 600px) {
+    .add-ingrediente-form .sp-container {
+        flex-basis: 100%;
+        width: 100%;
+    }
+
+    .sp-opcoes {
+        max-height: 180px;
+    }
+}

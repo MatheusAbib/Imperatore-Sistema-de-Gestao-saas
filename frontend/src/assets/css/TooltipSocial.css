@@ -1,0 +1,56 @@
+.imp-social-tooltip { position: relative; overflow: visible; }
+
+.imp-social-tooltip::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translate(-50%, 4px);
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: #38332f;
+    color: #fff;
+    font: 500 12px/1.4 var(--font-body, sans-serif);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    z-index: 30;
+    transition: opacity .16s ease, transform .16s ease, visibility .16s;
+}
+
+.imp-social-tooltip::before {
+    content: '';
+    position: absolute;
+    bottom: calc(100% + 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    border-top: 5px solid #38332f;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 30;
+    transition: opacity .16s ease, visibility .16s;
+}
+
+.imp-social-tooltip:hover::after,
+.imp-social-tooltip:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+.imp-social-tooltip:hover::before,
+.imp-social-tooltip:focus-visible::before {
+    opacity: 1;
+    visibility: visible;
+}
+
+@media (max-width: 600px) {
+    .imp-social-tooltip::before,
+    .imp-social-tooltip::after {
+        display: none;
+    }
+}

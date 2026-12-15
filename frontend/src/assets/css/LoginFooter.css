@@ -19,7 +19,7 @@
 
 .il-footer-brand strong {
     color: var(--il-text);
-    font-family: var(--font-title);
+    font-family: var(--font-body);
     font-size: 16px;
     font-weight: 600;
 }

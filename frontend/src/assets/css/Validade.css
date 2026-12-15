@@ -1,3 +1,111 @@
-.imp-validade{display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border-radius:6px;font-size:12px;font-weight:600;line-height:1.35;white-space:normal;text-align:center;margin:0!important;color:#fff!important;background:var(--validade-cor);border:1px solid transparent;max-width:100%}
-.imp-validade-vencido{--validade-cor:#a94740}.imp-validade-hoje{--validade-cor:#a65b24}.imp-validade-breve{--validade-cor:#e5c46e;color:#503b12!important}.imp-validade-regular{--validade-cor:#52733b}.imp-validade-sem-data{--validade-cor:#707070}
+.imp-validade {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 9px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+    white-space: normal;
+    text-align: center;
+    margin: 0 !important;
+    color: var(--validade-texto) !important;
+    background: var(--validade-fundo) !important;
+    border: 1px solid var(--validade-borda) !important;
+    max-width: 100%;
+}
+
+.imp-validade-vencido {
+    --validade-texto: #98443e;
+    --validade-fundo: #f5e5e3;
+    --validade-borda: #e8ceca;
+}
+
+.imp-validade-hoje {
+    --validade-texto: #965c2c;
+    --validade-fundo: #f5e9dc;
+    --validade-borda: #ead7c2;
+}
+
+.imp-validade-breve {
+    --validade-texto: #84651e;
+    --validade-fundo: #f6efd9;
+    --validade-borda: #e8dcb9;
+}
+
+.imp-validade-regular {
+    --validade-texto: #52733b;
+    --validade-fundo: #e8efe2;
+    --validade-borda: #d4e1ca;
+}
+
+.imp-validade-sem-data {
+    --validade-texto: #706a65;
+    --validade-fundo: #eeece9;
+    --validade-borda: #dfdbd6;
+}
+
 .imp-validade-filtro{position:relative;flex:0 1 245px;min-width:0;max-width:100%}.imp-validade-gatilho{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:7px 10px;border:1px solid var(--border-color);border-radius:7px;background:var(--bg-card);color:var(--text-primary);font:inherit;cursor:pointer;text-align:left}.imp-validade-gatilho svg,.imp-validade-opcoes svg{flex-shrink:0}.imp-validade-opcoes{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:40;background:var(--bg-card);border:1px solid var(--border-color);border-radius:8px;padding:5px}.imp-validade-opcoes button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px;border:0;border-radius:5px;background:transparent;color:var(--text-primary);font:inherit;text-align:left;cursor:pointer}.imp-validade-opcoes button:hover,.imp-validade-opcoes button[aria-pressed=true]{background:#eee9e4}.est-filters .imp-validade{margin:0;color:#fff}.est-stat .imp-validade{justify-self:start}.est-stat.selected{outline:1px solid var(--primary)}.validity-grid .imp-validade{margin:4px 0!important}.est-table{overflow:visible!important}@media(max-width:768px){.imp-validade-filtro{flex:1 1 220px}}@media(max-width:480px){.imp-validade-filtro{flex-basis:100%}}
+
+.est-stats .est-stat {
+    position: relative;
+    padding: 18px 20px 18px 26px;
+    text-align: left;
+    gap: 8px;
+    overflow: hidden;
+    box-shadow: none;
+}
+
+.est-stats .est-stat::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 18px;
+    bottom: 18px;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--indicador-cor);
+}
+
+.est-stats .est-stat:nth-child(1) {
+    --indicador-cor: #98443e;
+}
+
+.est-stats .est-stat:nth-child(2) {
+    --indicador-cor: #965c2c;
+}
+
+.est-stats .est-stat:nth-child(3) {
+    --indicador-cor: #84651e;
+}
+
+.est-stats .est-stat:nth-child(4) {
+    --indicador-cor: #52733b;
+}
+
+.est-stats .est-stat .imp-validade {
+    background: transparent !important;
+    border: 0 !important;
+    color: var(--indicador-cor) !important;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 500 !important;
+    justify-content: flex-start;
+    text-align: left;
+}
+
+.est-stats .est-stat strong {
+    color: var(--indicador-cor);
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.est-stats .est-stat:hover {
+    background: #f4f1ed;
+}
+
+.est-stats .est-stat.selected {
+    outline: 1px solid var(--indicador-cor);
+    outline-offset: -1px;
+}

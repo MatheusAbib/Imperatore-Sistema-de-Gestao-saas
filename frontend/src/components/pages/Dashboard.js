@@ -3,7 +3,7 @@ import { diasValidade } from '../../utils/estoque';
 import FiltrosVendas, { inicial, parametros } from '../ui/FiltrosVendas';
 import { analiseService } from '../../services/dominios';
 import { SkeletonCard, SkeletonTable } from '../ui/Skeleton';
-import { produtosService, lotesService } from '../../services/dominios';
+import { produtosService, lotesService, ingredientesService } from '../../services/dominios';
 import { Card, StatCard } from '../ui';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
@@ -42,8 +42,11 @@ function Dashboard() {
     const [loading, setLoading] = useState(true);
     const [pagina, setPagina] = useState('dashboard');
     const [destinoProduto, setDestinoProduto] = useState(null);
-    const navegarProduto = id => { setDestinoProduto(id); setPagina('produtos'); };
+    const [destinoBusca, setDestinoBusca] = useState(null);
+    const navegarBusca = item => { setDestinoProduto(null); setDestinoBusca({...item, chave: Date.now()}); setPagina(item.tipo === "produtos" ? "produtos" : "estoque"); };
+    const navegarProduto = id => { setDestinoBusca(null); setDestinoProduto(id); setPagina('produtos'); };
     const { usuario } = useAuth();
+    const [reposicao,setReposicao]=useState([]);
     const [resumoValidade, setResumoValidade] = useState({
         vencidos: 0,
         venceHoje: 0,
@@ -91,9 +94,9 @@ function Dashboard() {
     const carregarDados = async () => {
         setLoading(true);
         try {
-            const [prodRes, lotesRes] = await Promise.all([
+            const [prodRes, lotesRes, ingRes] = await Promise.all([
                 produtosService.get('/produtos'),
-                lotesService.get('/lotes')
+                lotesService.get('/lotes'), ingredientesService.get('/ingredientes')
             ]);
             setProdutos(prodRes.data);
 
@@ -118,6 +121,7 @@ function Dashboard() {
             });
 
             setResumoValidade(resumo);
+            setReposicao((ingRes.data || []).filter(i=>i.estoque_minimo != null && Number(i.estoque_minimo)>lotes.filter(l=>String(l.ingrediente_id)===String(i.id) && diasValidade(l.data_validade)!==null && diasValidade(l.data_validade)>=0).reduce((a,l)=>a+Number(l.quantidade),0)));
         } catch (error) {
             console.error('Erro ao carregar dados', error);
         } finally {
@@ -213,7 +217,7 @@ function Dashboard() {
 
     return (
         <div className="container">
-            <Header setPagina={id => { setDestinoProduto(null); setPagina(id); }} paginaAtual={pagina} />
+            <Header onBuscaGlobal={navegarBusca} setPagina={id => { setDestinoBusca(null); setDestinoProduto(null); setPagina(id); }} paginaAtual={pagina} />
 
             {isAdmin && (
                 <>
@@ -233,7 +237,7 @@ function Dashboard() {
                         <>
                             <h2 className="fv-secao">Desempenho comercial</h2>
                             <FiltrosVendas valor={filtros} setValor={setFiltros}/>
-                            {buscandoVendas?<><div className="status-grid">{[1,2,3,4].map(n=><SkeletonCard key={n}/>)}</div><SkeletonCard kind="chart"/></>:vendas?<><div className="status-grid">{[['Faturamento',vendas.resumo.faturamento_geral],['Lucro bruto estimado',vendas.resumo.lucro_geral],['Ticket médio',vendas.resumo.ticket],['Comandas finalizadas',vendas.resumo.comandas]].map(([titulo,valor],i)=><StatusCard key={titulo} icon={i===3?FiCheckCircle:FiTrendingUp} title={titulo} value={i===3?valor:Number(valor).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})} color={i===1?'#6b8c4a':'#b85a3a'}/>)}</div><p className="fv-nota">Lucro estimado pelos custos atuais dos ingredientes. Não inclui despesas ou impostos.</p><div className="charts-grid"><Card className="card"><h3>Evolução do faturamento</h3>{vendas.evolucao?.length?<ResponsiveContainer width="100%" height={250}><BarChart data={vendas.evolucao}><CartesianGrid strokeDasharray="3 3"/><XAxis dataKey="dia" tick={{fontSize:10}}/><YAxis/><Tooltip/><Bar dataKey="faturamento" fill="#b85a3a"/></BarChart></ResponsiveContainer>:<p className="fv-nota">Nenhuma venda no período.</p>}</Card><Card className="card fv-ranking"><h3>Produtos mais vendidos</h3><p className="fv-ranking-subtitle">Quantidade vendida no período selecionado</p>{vendas.produtos.length ? <div className="fv-ranking-list">{[...vendas.produtos].sort((a,b)=>Number(b.total_vendido)-Number(a.total_vendido)).slice(0,5).map((p,i)=><div className="fv-ranking-row" key={p.produto_id}><span className="fv-ranking-position">{String(i+1).padStart(2,'0')}</span><div className="fv-ranking-content"><div className="fv-ranking-label"><strong>{p.produto_nome}</strong><span>{Number(p.total_vendido).toLocaleString('pt-BR')} un.</span></div><div className="fv-ranking-track" aria-hidden="true"><div className="fv-ranking-bar" style={{width:`${Math.max(0,Number(p.total_vendido))/Math.max(1,...vendas.produtos.map(item=>Number(item.total_vendido)||0))*100}%`}}/></div></div></div>)}</div>:<p className="fv-nota">Nenhuma venda no período.</p>}</Card></div><h2 className="fv-secao">Operação e catálogo atuais</h2><p className="fv-nota">{vendas.resumo.abertas} comandas abertas. Os indicadores abaixo não dependem do período.</p></>:<Card className="card"><p>{parametros(filtros)?'Não foi possível consultar as vendas.':'Selecione um intervalo válido.'}</p></Card>}
+                            {buscandoVendas?<><div className="status-grid">{[1,2,3,4].map(n=><SkeletonCard key={n}/>)}</div><SkeletonCard kind="chart"/></>:vendas?<><div className="status-grid">{[['Faturamento',vendas.resumo.faturamento_geral],['Lucro bruto estimado',vendas.resumo.lucro_geral],['Ticket médio',vendas.resumo.ticket],['Comandas finalizadas',vendas.resumo.comandas]].map(([titulo,valor],i)=><StatusCard key={titulo} icon={i===3?FiCheckCircle:FiTrendingUp} title={titulo} value={i===3?valor:Number(valor).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})} color={i===1?'#6b8c4a':'#b85a3a'}/>)}</div><p className="fv-nota">Lucro estimado pelos custos atuais dos ingredientes. Não inclui despesas ou impostos.</p><div className="charts-grid"><Card className="card"><h3>Evolução do faturamento</h3>{vendas.evolucao?.length?<ResponsiveContainer width="100%" height={250}><BarChart data={vendas.evolucao}><CartesianGrid strokeDasharray="3 3"/><XAxis dataKey="dia" tick={{fontSize:10}}/><YAxis/><Tooltip/><Bar dataKey="faturamento" fill="#b85a3a"/></BarChart></ResponsiveContainer>:<p className="fv-nota">Nenhuma venda no período.</p>}</Card><Card className="card fv-ranking"><h3>Produtos mais vendidos</h3><p className="fv-ranking-subtitle">Quantidade vendida no período selecionado</p>{vendas.produtos.length ? <div className="fv-ranking-list">{[...vendas.produtos].sort((a,b)=>Number(b.total_vendido)-Number(a.total_vendido)).slice(0,5).map((p,i)=><div className="fv-ranking-row" key={p.produto_id}><span className="fv-ranking-position">{String(i+1).padStart(2,'0')}</span><div className="fv-ranking-content"><div className="fv-ranking-label"><strong>{p.produto_nome}</strong><span>{Number(p.total_vendido).toLocaleString('pt-BR')} un.</span></div><div className="fv-ranking-track" aria-hidden="true"><div className="fv-ranking-bar" style={{width:`${Math.max(0,Number(p.total_vendido))/Math.max(1,...vendas.produtos.map(item=>Number(item.total_vendido)||0))*100}%`}}/></div></div></div>)}</div>:<p className="fv-nota">Nenhuma venda no período.</p>}</Card></div><h2 className="fv-secao">Operação e catálogo atuais</h2>{reposicao.length>0 && <Card className="card"><h3>Reposição necessária ({reposicao.length})</h3><p>Ingredientes abaixo do estoque mínimo válido.</p><ul>{reposicao.map(i=><li key={i.id}>{i.nome} — mínimo {i.estoque_minimo} {i.unidade}</li>)}</ul></Card>}<p className="fv-nota">{vendas.resumo.abertas} comandas abertas. Os indicadores abaixo não dependem do período.</p></>:<Card className="card"><p>{parametros(filtros)?'Não foi possível consultar as vendas.':'Selecione um intervalo válido.'}</p></Card>}
 
                             {loading ? (
                                 <div className="skeleton-container">
@@ -390,8 +394,8 @@ function Dashboard() {
                         </>
                     )}
                     {pagina === 'analise' && <AnaliseVendas />}
-                    {pagina === 'produtos' && <Produtos produtoInicial={destinoProduto} />}
-                    {pagina === 'estoque' && <Estoque onProduto={navegarProduto} />}
+                    {pagina === 'produtos' && <Produtos key={destinoBusca?.chave || "produtos"} produtoInicial={destinoBusca?.tipo === "produtos" ? destinoBusca.id : destinoProduto} buscaGlobal={destinoBusca?.tipo === "produtos"} />}
+                    {pagina === 'estoque' && <Estoque key={destinoBusca?.chave || "estoque"} destinoBusca={destinoBusca} onProduto={navegarProduto} />}
                     {pagina === 'relatorios' && <Relatorios />}
                     {pagina === 'cardapio' && <Cardapio />}
                     {pagina === 'configuracoes' && <Configuracoes />}

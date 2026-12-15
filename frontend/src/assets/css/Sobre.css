@@ -64,3 +64,281 @@
 @media(max-width:1100px){.imp-about-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.imp-about-flow{grid-template-columns:repeat(2,minmax(0,1fr));}.imp-about-flow>div:nth-child(-n+2){border-bottom:1px solid var(--border-color);}}
 @media(max-width:600px){.imp-about-grid,.imp-about-flow{grid-template-columns:1fr;}.imp-about-hero{flex-direction:column;align-items:flex-start;}.imp-about-flow>div{border-right:0;border-bottom:1px solid var(--border-color);}.imp-about-flow svg{transform:rotate(90deg);}.imp-about-roles>div{grid-template-columns:24px 1fr;}.imp-about-roles p{grid-column:2;}.imp-about-card{padding:16px;}}
 
+
+
+.imp-about-links {
+    position: relative;
+    overflow: visible;
+}
+
+.imp-about-links > a,
+.imp-about-links > button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    box-sizing: border-box;
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color .18s ease, border-color .18s ease, background .18s ease;
+}
+
+.imp-about-links > a:hover,
+.imp-about-links > button:hover,
+.imp-about-links > a:focus-visible,
+.imp-about-links > button:focus-visible {
+    color: var(--primary);
+    border-color: var(--primary);
+    background: rgba(184, 90, 58, .045);
+}
+
+
+
+.imp-manual-description {
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.imp-manual-index {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.imp-manual-index button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 58px;
+    padding: 13px 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font: 500 13px/1.5 var(--font-body);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .18s, background .18s;
+}
+
+.imp-manual-index button span {
+    flex: 1;
+    min-width: 0;
+}
+
+.imp-manual-index button svg {
+    flex-shrink: 0;
+    color: var(--primary);
+}
+
+.imp-manual-index button:hover {
+    border-color: var(--primary);
+    background: var(--bg-hover);
+}
+
+.imp-manual-chapter {
+    scroll-margin-top: 90px;
+}
+
+.imp-manual-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+.imp-manual-heading h2 {
+    font-size: 19px;
+    margin-bottom: 5px;
+}
+
+.imp-manual-heading p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.imp-manual-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #e2c5b9;
+    border-radius: 9px;
+    background: #f8eeea;
+    color: var(--primary);
+}
+
+.imp-manual-chain {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--bg-card);
+}
+
+.imp-manual-chain-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+    min-width: 0;
+    min-height: 78px;
+    padding: 14px;
+    gap: 7px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-hover);
+    text-align: center;
+}
+
+.imp-manual-chain-item strong {
+    font-size: 14px;
+}
+
+.imp-manual-chain-item span {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.imp-manual-chain-arrow {
+    flex-shrink: 0;
+    color: var(--gold);
+}
+
+.imp-manual-lot-diagram {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: 32px;
+    padding: 18px 0;
+}
+
+.imp-manual-lot-root {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 105px;
+    padding: 14px;
+    border: 1px solid #e2c5b9;
+    border-radius: 8px;
+    background: #f8eeea;
+    color: var(--primary);
+    text-align: center;
+}
+
+.imp-manual-lot-root::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 16px;
+    border-top: 1px solid #c9b7a8;
+}
+
+.imp-manual-lot-branches {
+    position: relative;
+    display: grid;
+    gap: 10px;
+}
+
+.imp-manual-lot-branches::before {
+    content: '';
+    position: absolute;
+    left: -16px;
+    top: 16.666%;
+    bottom: 16.666%;
+    border-left: 1px solid #c9b7a8;
+}
+
+.imp-manual-lot-branches > div {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    background: var(--bg-hover);
+}
+
+.imp-manual-lot-branches > div::before {
+    content: '';
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    width: 16px;
+    border-top: 1px solid #c9b7a8;
+}
+
+.imp-manual-lot-root strong,
+.imp-manual-lot-branches strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.imp-manual-lot-root span,
+.imp-manual-lot-branches span {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 1100px) {
+    .imp-manual-index {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .imp-manual-chain {
+        flex-direction: column;
+    }
+
+    .imp-manual-chain-item {
+        width: 100%;
+    }
+
+    .imp-manual-chain-arrow {
+        transform: rotate(90deg);
+    }
+}
+
+@media (max-width: 600px) {
+    .imp-manual-index {
+        grid-template-columns: 1fr;
+    }
+
+    .imp-manual-heading {
+        align-items: flex-start;
+    }
+
+    .imp-manual-lot-diagram {
+        gap: 24px;
+    }
+
+    .imp-manual-lot-root::after,
+    .imp-manual-lot-branches > div::before {
+        width: 12px;
+    }
+
+    .imp-manual-lot-branches::before {
+        left: -12px;
+    }
+}

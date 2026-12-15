@@ -1,8 +1,283 @@
-.imp-vinculo-link { border:0; background:transparent; color:var(--primary); font:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; text-align:left; }
+
+.imp-vinculos-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 22px 0 12px;
+}
+.imp-vinculos-section-heading h4 { margin: 0 0 5px; }
+.imp-vinculos-section-heading p,
+.imp-vinculo-lote-intro { margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 1.55; }
+.imp-lote-nome-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--primary);
+    font: 600 13px var(--font-body);
+    text-align: left;
+    cursor: pointer;
+}
+.imp-lote-nome-link:hover { text-decoration: underline; }
+.imp-lote-nome-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 3px; }
+.imp-lote-unlink {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    background: transparent;
+    color: #b94a48;
+    cursor: pointer;
+}
+.imp-lote-unlink:hover:not(:disabled) { background: rgba(185,74,72,.07); border-color: #b94a48; }
+.imp-lote-unlink:disabled { opacity: .5; cursor: not-allowed; }
+.imp-vinculo-lote-modal { z-index: 1200; }
+.imp-vinculo-lote-intro { margin-bottom: 16px; }
+.imp-vinculo-lote-opcoes { display: grid; gap: 8px; max-height: min(420px, 55vh); overflow-y: auto; }
+.imp-vinculo-lote-opcoes label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+}
+.imp-vinculo-lote-opcoes label:hover,
+.imp-vinculo-lote-opcoes label.selected { border-color: var(--primary); background: rgba(184,90,58,.045); }
+.imp-vinculo-lote-opcoes input { flex: 0 0 auto; margin-top: 3px; accent-color: var(--primary); }
+.imp-vinculo-lote-opcao-conteudo { display: grid; gap: 5px; min-width: 0; }
+.imp-vinculo-lote-opcao-conteudo strong { font-size: 13px; overflow-wrap: anywhere; }
+.imp-vinculo-lote-opcao-conteudo small { color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
+.imp-vinculo-lote-vazio { padding: 18px; border: 1px dashed var(--border-color); border-radius: 8px; color: var(--text-secondary); font-size: 13px; text-align: center; }
+@media(max-width: 600px) {
+    .imp-vinculos-section-heading { align-items: stretch; flex-direction: column; }
+    .imp-vinculos-section-heading .btn { width: 100%; justify-content: center; }
+}
+
+
+.imp-vinculo-link { display:inline-flex; align-items:center; gap:6px; padding:0; border:0; background:transparent; color:var(--primary); font:600 13px var(--font-body); text-align:left; cursor:pointer; overflow-wrap:anywhere; }
+.imp-vinculo-link:hover { text-decoration:underline; }
 .imp-vinculo-link:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
-.imp-vinculos-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:20px; }
-.imp-vinculos-grid > div { display:grid; gap:8px; padding:14px; border:1px solid var(--border-color); border-radius:8px; }
-.imp-vinculos-grid span,.imp-vinculos-note { color:var(--text-secondary); font-size:13px; }
-.imp-vinculos-grid strong { overflow-wrap:anywhere; font-size:16px; }
-.imp-vinculos h4,.imp-vinculos-note { margin:0 0 14px; }
-@media(max-width:600px) { .imp-vinculos-grid { grid-template-columns:1fr; } }
+.imp-vinculo-link::after { content:"↗"; flex-shrink:0; font-size:12px; }
+
+
+.imp-vinculos .imp-vinculos-grid,
+.imp-vinculos .imp-catalog-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.imp-vinculos .imp-catalog-fields > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-card);
+}
+
+.imp-vinculos .imp-catalog-fields > div > span {
+    font: 400 12px var(--font-body);
+    color: var(--text-secondary);
+}
+
+.imp-vinculos .imp-catalog-fields > div > strong {
+    font: 600 16px var(--font-body);
+    overflow-wrap: anywhere;
+}
+
+.imp-vinculos-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 20px 0 14px;
+}
+
+.imp-vinculos-section-heading h4 {
+    font: 600 15px var(--font-body);
+    margin: 0 0 5px;
+}
+
+.imp-vinculos-section-heading p,
+.imp-vinculo-lote-intro {
+    font: 400 13px/1.6 var(--font-body);
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.imp-vinculo-lote-modal .imp-vinculo-lote-opcoes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    max-height: 340px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    margin-top: 18px;
+}
+
+.imp-vinculo-lote-modal .imp-vinculo-lote-opcoes > label {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 16px;
+    margin: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-card);
+    cursor: pointer;
+    transition: background .18s, border-color .18s;
+}
+
+.imp-vinculo-lote-modal .imp-vinculo-lote-opcoes input[type="radio"] {
+    appearance: auto;
+    width: 17px !important;
+    min-width: 17px !important;
+    max-width: 17px !important;
+    height: 17px !important;
+    min-height: 17px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.imp-vinculo-lote-modal .imp-vinculo-lote-opcoes > label:hover {
+    background: rgba(184, 90, 58, .035);
+}
+
+.imp-vinculo-lote-modal .imp-vinculo-lote-opcoes > label.selected {
+    border-color: var(--primary);
+    background: rgba(184, 90, 58, .07);
+}
+
+.imp-vinculo-lote-opcao-conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.imp-vinculo-lote-opcao-conteudo strong {
+    font: 600 14px var(--font-body);
+}
+
+.imp-vinculo-lote-opcao-conteudo small {
+    font: 400 12px/1.6 var(--font-body);
+    color: var(--text-secondary);
+}
+
+.imp-vinculo-lote-vazio {
+    padding: 24px;
+    margin-top: 16px;
+    border: 1px dashed var(--border-color);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.imp-lote-nome-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--primary);
+    font: 600 13px var(--font-body);
+    text-align: left;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.imp-lote-nome-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 540px) {
+    .imp-vinculos .imp-vinculos-grid,
+    .imp-vinculos .imp-catalog-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .imp-vinculos-section-heading > button {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .imp-vinculo-lote-modal .imp-vinculo-lote-opcoes > label {
+        padding: 12px;
+        gap: 10px;
+    }
+}
+
+
+.lote-desvinculo-acoes {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    margin-top: 12px;
+    margin-bottom: 12px;
+}
+
+.lote-desvinculo-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 8px 13px;
+    border: 1px solid #d8b6b3;
+    border-radius: 7px;
+    background: transparent;
+    color: #ad4842;
+    font: 600 12px var(--font-body);
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+}
+
+.lote-desvinculo-btn:hover {
+    background: rgba(173,72,66,.06);
+    border-color: #ad4842;
+}
+
+.lote-desvinculo-aviso {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px 14px;
+    margin: 12px 0 8px;
+    border: 1px solid #ded8d0;
+    border-radius: 7px;
+    background: rgba(145,125,100,.055);
+    font: 400 12px/1.65 var(--font-body);
+    color: var(--text-secondary, #625d56);
+}
+
+@media (max-width: 480px) {
+    .lote-desvinculo-btn {
+        width: 100%;
+    }
+}

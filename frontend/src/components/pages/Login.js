@@ -139,7 +139,7 @@ function Login({ resetToken, onResetClose }) {
                             </div>
 
                             <div className="il-field">
-                                <div className="il-field-heading"><label htmlFor="imperatore-senha">Senha</label><button type="button" className="il-recover-link" onClick={() => setRecuperar(true)}>Esqueci minha senha</button></div>
+                                <div className="il-field-heading"><label htmlFor="imperatore-senha">Senha</label></div>
 
                                 <div className="il-input">
                                     <FiLock size={19} />
@@ -169,6 +169,7 @@ function Login({ resetToken, onResetClose }) {
                                             : <FiEye size={19} />}
                                     </button>
                                 </div>
+                                <div className="il-recover-bottom"><button type="button" className="il-recover-link" onClick={() => setRecuperar(true)}>Esqueci minha senha</button></div>
                             </div>
 
                             <button

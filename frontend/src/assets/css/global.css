@@ -106,3 +106,143 @@ input[type="password"]::-ms-clear {
     --toastify-z-index: 99999;
     z-index: 99999 !important;
 }
+
+.imp-extra{border:1px solid var(--border-color);border-radius:8px;padding:12px;margin-bottom:16px}.imp-extra summary{cursor:pointer;font-weight:600;color:var(--primary);font-size:13px}.imp-extra label{display:grid;gap:6px;margin-top:12px;font-size:13px}.imp-extra textarea{width:100%;min-height:70px;resize:vertical;border:1px solid var(--border-color);border-radius:6px;padding:10px;font:inherit}.imp-off{display:block;color:#a94740;font-size:11px;margin-top:4px}
+
+.imp-venda-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.imp-venda-texto {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+}
+
+.imp-venda-texto strong {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.imp-venda-texto small {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.imp-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 25px;
+    padding: 3px;
+    border: 0;
+    border-radius: 20px;
+    background: #b5b0aa;
+    cursor: pointer;
+    transition: background-color .2s;
+}
+
+.imp-switch span {
+    display: block;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform .2s;
+}
+
+.imp-switch.active {
+    background: var(--green, #6b8c4a);
+}
+
+.imp-switch.active span {
+    transform: translateX(19px);
+}
+
+.imp-switch:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .imp-switch, .imp-switch span {
+        transition: none;
+    }
+}
+
+tr.imp-produto-indisponivel > td {
+    background-color: #f7e8e6 !important;
+    transition: background-color .16s ease;
+}
+
+tr.imp-produto-indisponivel:hover > td {
+    background-color: #f0d9d6 !important;
+}
+
+.imp-validade {
+    font-weight: 500 !important;
+    border-radius: 5px;
+    padding: 4px 9px;
+    line-height: 1.5;
+    box-shadow: none;
+}
+
+.imp-validade-vencido,
+.imp-validade.vencido,
+.est-status.est-vencido,
+.prd-disponibilidade.insuficiente {
+    background: #f5e5e3 !important;
+    color: #a34b45 !important;
+    border: 1px solid #e8ceca !important;
+}
+
+.imp-validade-hoje,
+.imp-validade.hoje,
+.est-status.est-hoje {
+    background: #f5e9dc !important;
+    color: #965c2c !important;
+    border: 1px solid #ead7c2 !important;
+}
+
+.imp-validade-breve,
+.imp-validade.breve,
+.est-status.est-breve {
+    background: #f6efd9 !important;
+    color: #84651e !important;
+    border: 1px solid #e8dcb9 !important;
+}
+
+.imp-validade-regular,
+.imp-validade.regular,
+.est-status.est-regular,
+.prd-disponibilidade.disponivel {
+    background: #e8efe2 !important;
+    color: #52733b !important;
+    border: 1px solid #d4e1ca !important;
+}
+
+.imp-validade-sem-data,
+.imp-validade.sem-data,
+.est-status.est-sem-data {
+    background: #eeece9 !important;
+    color: #706a65 !important;
+    border: 1px solid #dfdbd6 !important;
+}
+
+.prd-estoque-resumo .prd-disponibilidade {
+    font-weight: 500;
+}
+
+.est-stat .imp-validade {
+    justify-self: start;
+}

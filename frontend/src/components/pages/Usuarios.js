@@ -1,3 +1,4 @@
+import { correspondeBusca } from '../../utils/busca';
 import DetalhesRegistroModal from '../modals/DetalhesRegistroModal';
 import '../../assets/css/DetalhesRegistros.css';
 import { SkeletonTable, SkeletonFilters } from '../ui/Skeleton';
@@ -156,8 +157,8 @@ function Usuarios() {
     };
 
     const usuariosFiltrados = usuarios.filter(user =>
-        user.nome.toLowerCase().includes(busca.toLowerCase()) ||
-        user.email.toLowerCase().includes(busca.toLowerCase())
+        correspondeBusca(user.nome, busca) ||
+        correspondeBusca(user.email, busca)
     );
 
     if (usuario?.perfil !== 'dono' && usuario?.perfil !== 'gerente') {

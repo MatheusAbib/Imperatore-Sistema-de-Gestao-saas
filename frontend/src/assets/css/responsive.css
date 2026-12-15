@@ -25,13 +25,13 @@
 }
 
 .mobile-header-center span {
-    font-family: var(--font-title);
+    font-family: var(--font-body);
     font-size: 18px;
     color: #ffffff;
 }
 
 .mobile-header h1 {
-    font-family: var(--font-title);
+    font-family: var(--font-body);
     font-size: 20px;
     color: #ffffff;
     margin: 0;

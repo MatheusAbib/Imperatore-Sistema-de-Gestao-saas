@@ -49,3 +49,66 @@
     }
 }
 
+
+
+.sidebar .nav-workspace,
+.sidebar .nav-account,
+.sidebar .nav-brand,
+.sidebar .nav-group-label {
+    cursor: default;
+}
+
+.sidebar .nav-workspace strong,
+.sidebar .nav-workspace small,
+.sidebar .nav-account-name strong,
+.sidebar .nav-account-name small,
+.sidebar .nav-brand h1,
+.sidebar .nav-group-label {
+    cursor: text;
+    user-select: text;
+}
+
+.nav-account-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 2px;
+}
+
+.nav-account-actions .sidebar-bell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 34px;
+    padding: 6px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #c3b5ac;
+    cursor: pointer;
+    transition: background .18s, color .18s, border-color .18s;
+}
+
+.nav-account-actions .sidebar-bell:hover {
+    color: #fafafa;
+    background: #ffffff0b;
+}
+
+.nav-account-actions .nav-settings.active {
+    color: #d18c74;
+    background: #b85a3a18;
+    border-color: #b85a3a55;
+}
+
+.sidebar .sidebar-header {
+    cursor: default;
+}
+
+@media (min-width: 992px) {
+    .sidebar-recolhida .nav-account-actions {
+        flex-direction: column;
+        gap: 4px;
+    }
+}

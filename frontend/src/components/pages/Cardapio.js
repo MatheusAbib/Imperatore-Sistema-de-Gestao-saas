@@ -1,3 +1,4 @@
+import { correspondeBusca } from '../../utils/busca';
 import { Skeleton, SkeletonCard, SkeletonFilters } from '../ui/Skeleton';
 import { produtosService } from '../../services/dominios';
 import IngredientesProdutoModal from '../modals/Cardapio/IngredientesProdutoModal';
@@ -64,7 +65,7 @@ function Cardapio() {
     };
 
     const produtosFiltrados = produtos.filter(p => {
-        const matchNome = p.nome.toLowerCase().includes(busca.toLowerCase());
+        const matchNome = correspondeBusca(p.nome, busca);
         const matchCategoria = categoriaSelecionada ? p.categoria === categoriaSelecionada : true;
         return matchNome && matchCategoria;
     });
@@ -182,7 +183,7 @@ function Cardapio() {
                                 <div key={produto.id} className="cardapio-item" onClick={() => abrirModalIngredientes(produto)}>
                                     <div className="menu-product-heading">
                                         {produto.categoria && <Badge className="badge">{produto.categoria}</Badge>}
-                                        <h3>{produto.nome}</h3>
+                                        <h3>{produto.nome}{Number(produto.disponivel_venda)===0 && <small className="imp-off">Indisponível</small>}</h3>
                                     </div>
                                     <div className="menu-product-actions">
                                         <p className="cardapio-preco">{formatarPreco(produto.preco_venda)}</p>
@@ -200,7 +201,7 @@ function Cardapio() {
                                     <div className="cardapio-list-info">
                                         <span className="cardapio-list-icon">{getIcon(produto)}</span>
                                         <div>
-                                            <h4>{produto.nome}</h4>
+                                            <h4>{produto.nome}{Number(produto.disponivel_venda)===0 && <small className="imp-off">Indisponível</small>}</h4>
                                             {produto.categoria && (
                                                 <Badge className="badge">{produto.categoria}</Badge>
                                             )}
@@ -241,4 +242,3 @@ function Cardapio() {
 }
 
 export default Cardapio;
-
