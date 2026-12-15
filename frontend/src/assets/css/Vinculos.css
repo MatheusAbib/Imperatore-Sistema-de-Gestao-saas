@@ -281,3 +281,71 @@
         width: 100%;
     }
 }
+
+.imp-produtos-vinculados-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0 18px;
+}
+
+.imp-produtos-vinculados-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border: 1px solid #e7d9d0;
+    border-radius: 8px;
+    background: #f1e9e3;
+    color: var(--primary);
+}
+
+.imp-produtos-vinculados-texto {
+    flex: 1;
+    min-width: 0;
+}
+
+.imp-produtos-vinculados-texto h4 {
+    margin: 0 0 5px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.imp-produtos-vinculados-texto p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.imp-produtos-vinculados-contador {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+    .imp-produtos-vinculados-heading {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .imp-produtos-vinculados-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .imp-produtos-vinculados-contador {
+        grid-column: 2;
+        justify-self: start;
+    }
+}

@@ -209,7 +209,18 @@ export function ConsultaVinculos({ ingrediente, modo, onLote, onProduto }) {
                 </>
             ) : (
                 <>
-                    <p className="imp-vinculos-note">{dados.length} produto(s) utilizam este ingrediente na ficha técnica.</p>
+                    <div className="imp-produtos-vinculados-heading">
+    <div className="imp-produtos-vinculados-icon">
+        <FiLink size={19}/>
+    </div>
+    <div className="imp-produtos-vinculados-texto">
+        <h4>Produtos vinculados</h4>
+        <p>Produtos que utilizam este insumo na ficha técnica.</p>
+    </div>
+    <span className="imp-produtos-vinculados-contador">
+        {dados.length} {dados.length === 1 ? 'produto' : 'produtos'}
+    </span>
+</div>
                     <DataTable>
                         <table>
                             <thead><tr><th>Produto</th><th>Categoria</th><th>Quantidade por preparo</th>{onProduto && <th>Ações</th>}</tr></thead>
