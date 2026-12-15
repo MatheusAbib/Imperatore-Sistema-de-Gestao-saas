@@ -2,12 +2,13 @@ import { correspondeBusca } from '../../utils/busca';
 import { Skeleton, SkeletonCard, SkeletonTable, SkeletonFilters } from '../ui/Skeleton';
 import { paginarLista } from '../../utils/paginacao';
 import { produtosService, comandasService, pedidosService } from '../../services/dominios';
+import AdicionarItensModal from '../modals/Atendente/AdicionarItensModal';
 import AdicionarItemModal from '../modals/Atendente/AdicionarItemModal';
 import RemoverItemModal from '../modals/Atendente/RemoverItemModal';
 import FecharComandaModal from '../modals/Atendente/FecharComandaModal';
 import { Button, Card, DataTable, EmptyState, IconButton, PageHeader, Pagination, SearchBox } from '../ui';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { FiPlus, FiTrash2, FiSearch, FiX, FiCoffee, FiClipboard, FiCheckCircle, FiClock, FiAlertCircle, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiSearch, FiX, FiCoffee, FiClipboard, FiCheckCircle, FiClock, FiAlertCircle, FiChevronLeft, FiChevronRight, FiCheckSquare, FiSquare, FiArrowRight } from 'react-icons/fi';
 import '../../assets/css/Operacao.css';
 import '../../assets/css/ComandaAtendimento.css';
 import { toast } from 'react-toastify';
@@ -45,6 +46,40 @@ function Atendente() {
     const [modalFecharComanda, setModalFecharComanda] = useState(false);
     const [paginaProdutos, setPaginaProdutos] = useState(1);
     const itensPorPagina = 15;
+    const [multipla, setMultipla] = useState(false);
+    const [selecionados, setSelecionados] = useState([]);
+    const [revisao, setRevisao] = useState(false);
+    const atualId = useRef(null);
+    const limparSelecao = () => { setSelecionados([]); setMultipla(false); setRevisao(false); };
+    const podeTrocar = () => !loadingAcao && !modalAberto && !modalConfirmacao && !modalFecharComanda && !revisao && (!selecionados.length || window.confirm('Descartar os produtos selecionados?'));
+    const desselecionar = () => {
+        atualId.current = null;
+        setComandaAtual(null); setItensComanda([]); setStatusPedidos([]); setMostrarProdutos(false); limparSelecao();
+    };
+    useEffect(() => {
+        const clicar = e => {
+            if (!comandaAtual || e.defaultPrevented || !(e.target instanceof Element)) return;
+            if (e.target.closest('.card, .op-resumo, .imp-modal-overlay, .modal-overlay, .Toastify, button, input, select, textarea, a, nav, aside, [role="button"], [role="dialog"]')) return;
+            if (!loadingAcao && !modalAberto && !modalConfirmacao && !modalFecharComanda && !revisao && (!selecionados.length || window.confirm('Descartar os produtos selecionados?'))) {
+                atualId.current = null;
+                setComandaAtual(null); setItensComanda([]); setStatusPedidos([]); setMostrarProdutos(false); setSelecionados([]); setMultipla(false);
+            }
+        };
+        document.addEventListener('click', clicar);
+        return () => document.removeEventListener('click', clicar);
+    }, [comandaAtual, loadingAcao, modalAberto, modalConfirmacao, modalFecharComanda, revisao, selecionados]);
+    const alternarProduto = produto => setSelecionados(prev => prev.some(p => p.id === produto.id) ? prev.filter(p => p.id !== produto.id) : [...prev, { ...produto, chave: `${produto.id}-${Date.now()}`, quantidade: '1', observacao: '' }]);
+    const confirmarMultiplos = async () => {
+        if (loadingAcao || !comandaAtual || !selecionados.length || selecionados.some(p => !Number.isSafeInteger(Number(p.quantidade)) || Number(p.quantidade) < 1)) return;
+        setLoadingAcao(true);
+        try {
+            await comandasService.post('/comandas/itens', { comanda_id: comandaAtual.id, itens: selecionados.map(p => ({ produto_id: p.id, quantidade: Number(p.quantidade), observacao: p.observacao || null })) });
+            limparSelecao();
+            await Promise.all([carregarItensComanda(comandaAtual.id), carregarStatusPedidos(comandaAtual.id), carregarComandas()]);
+            toast.success('Pedidos adicionados com sucesso!');
+        } catch (error) { toast.error(error.response?.data?.mensagem || 'Erro ao adicionar pedidos'); }
+        finally { setLoadingAcao(false); }
+    };
 
     useEffect(() => {
         const interval = setInterval(() => {
@@ -104,7 +139,7 @@ function Atendente() {
     const carregarItensComanda = async (comandaId) => {
         try {
             const response = await comandasService.get(`/comandas/${comandaId}/itens`);
-            setItensComanda(response.data);
+            if (atualId.current === comandaId) setItensComanda(response.data);
         } catch (error) {
             console.error('Erro ao carregar itens', error);
         }
@@ -113,7 +148,7 @@ function Atendente() {
     const carregarStatusPedidos = async (comandaId) => {
         try {
             const response = await comandasService.get(`/comandas/${comandaId}/pedidos/status`);
-            setStatusPedidos(response.data);
+            if (atualId.current === comandaId) setStatusPedidos(response.data);
         } catch (error) {
             console.error('Erro ao carregar status', error);
         }
@@ -125,12 +160,16 @@ function Atendente() {
             return;
         }
 
+        if (!podeTrocar()) return;
         setLoadingAcao(true);
         try {
             const response = await comandasService.post('/comandas', {
                 numero_mesa: parseInt(numeroMesa),
                 nome_cliente: nomeCliente.trim()
             });
+            limparSelecao();
+            atualId.current = response.data.id;
+            setItensComanda([]); setStatusPedidos([]);
             setComandaAtual(response.data);
             setNumeroMesa('');
             setNomeCliente('');
@@ -245,9 +284,7 @@ function Atendente() {
         setLoadingAcao(true);
         try {
             await comandasService.put(`/comandas/${comandaAtual.id}/fechar`);
-            setComandaAtual(null);
-            setItensComanda([]);
-            setMostrarProdutos(false);
+            desselecionar();
             await carregarComandas();
             toast.success('Comanda fechada com sucesso!');
         } catch (error) {
@@ -270,7 +307,7 @@ function Atendente() {
     const totalPaginas = Math.ceil(produtosFiltrados.length / itensPorPagina);
 
     const resumoComanda = comandas.find(c => c.id === comandaAtual?.id);
-    const bloqueioFechamento = !resumoComanda || Number(resumoComanda.pendentes_entrega) !== 0 || itensComanda.some(item => (statusPedidos.find(s => s.id === item.id)?.status || item.status) !== 'entregue');
+    const bloqueioFechamento = selecionados.length > 0 || !resumoComanda || Number(resumoComanda.pendentes_entrega) !== 0 || itensComanda.some(item => (statusPedidos.find(s => s.id === item.id)?.status || item.status) !== 'entregue');
 
     const totalComanda = itensComanda.reduce((sum, item) => sum + (item.quantidade * item.preco_unitario), 0);
 
@@ -403,11 +440,16 @@ function Atendente() {
                                 key={comanda.id}
                                 className={`comanda-item ${comandaAtual?.id === comanda.id ? 'active' : ''} ${Number(comanda.alertas)>0 ? 'op-alerta' : Number(comanda.prontos)>0 ? 'op-pronto' : ''}`}
                                 onClick={async () => {
+                                    if (!podeTrocar()) return;
+                                    if (atualId.current === comanda.id) { desselecionar(); return; }
+                                    limparSelecao();
+                                    atualId.current = comanda.id;
+                                    setItensComanda([]); setStatusPedidos([]);
                                     setComandaAtual(comanda);
+                                    setMostrarProdutos(true);
                                     setPaginaProdutos(1);
                                     await carregarItensComanda(comanda.id);
                                     await carregarStatusPedidos(comanda.id);
-                                    setMostrarProdutos(true);
                                 }}
                             >
                                 <div>
@@ -449,7 +491,7 @@ function Atendente() {
                             
                             {bloqueioFechamento && <p className="ca-aviso"><FiAlertCircle size={14} /> Aguarde a entrega de todos os pedidos para fechar a comanda.</p>}
                             <section className="ca-catalogo">
-                            <h3>Adicionar produtos</h3>
+                            <div className="ca-titulo"><h3>Adicionar produtos</h3><Button className={`btn btn-secondary ca-multipla ${multipla ? 'active' : ''}`} aria-pressed={multipla} disabled={loadingAcao} onClick={() => { if (multipla) { if (!selecionados.length || window.confirm('Descartar os produtos selecionados?')) limparSelecao(); } else setMultipla(true); }}><FiCheckSquare size={16}/> Seleção múltipla</Button></div>
                             <div className="ca-filtros">
                             <SearchBox className="search-box">
                                 <FiSearch size={20} className="search-icon" />
@@ -470,10 +512,12 @@ function Atendente() {
                                 {produtosPaginados.map(produto => (
                                     <Button
                                         key={produto.id}
-                                        className="btn produto-btn"
-                                        onClick={() => abrirModal(produto)}
+                                        className={`btn produto-btn ${multipla && selecionados.some(p => p.id === produto.id) ? "ca-selecionado" : ""}`}
+                                        aria-pressed={multipla ? selecionados.some(p => p.id === produto.id) : undefined}
+                                        onClick={() => multipla ? alternarProduto(produto) : abrirModal(produto)}
                                         disabled={loadingAcao}
                                     >
+                                        {multipla && <span className="ca-marca">{selecionados.some(p => p.id === produto.id) ? <FiCheckSquare/> : <FiSquare/>}</span>}
                                         <span className="produto-btn-nome">{produto.nome}</span>
                                         <span className="produto-btn-preco">
                                             R$ {parseFloat(produto.preco_venda).toFixed(2)}
@@ -483,6 +527,7 @@ function Atendente() {
                             </div>
 
                             <PaginacaoProdutos />
+                            {multipla && <div className="ca-selecao"><strong>{selecionados.length} produto(s) selecionado(s)</strong><div><Button className="btn btn-secondary" disabled={!selecionados.length || loadingAcao} onClick={() => setSelecionados([])}>Limpar</Button><Button className="btn btn-success" disabled={!selecionados.length || loadingAcao} onClick={() => setRevisao(true)}>Continuar <FiArrowRight size={16}/></Button></div></div>}
 
                             {produtosFiltrados.length === 0 && (
                                 <p className="text-muted produtos-vazio">
@@ -571,6 +616,7 @@ function Atendente() {
                 </Card>
             </div>
 
+            {revisao && <AdicionarItensModal itens={selecionados} setItens={setSelecionados} loading={loadingAcao} fechar={() => setRevisao(false)} confirmar={confirmarMultiplos}/> }
             {modalAberto && produtoSelecionado && (
                 <AdicionarItemModal confirmarAdicionarItem={confirmarAdicionarItem} fecharModal={fecharModal} loadingAcao={loadingAcao} observacao={observacao} produtoSelecionado={produtoSelecionado} quantidade={quantidade} setObservacao={setObservacao} setQuantidade={setQuantidade} />
             )}

@@ -148,33 +148,44 @@ async function listarItensComanda(req, res) {
 }
 
 async function adicionarItem(req, res) {
-    const { comanda_id, produto_id, quantidade, observacao } = req.body;
+    const { comanda_id } = req.body;
+    const itens = req.body.itens === undefined ? [req.body] : req.body.itens;
     const usuario_id = req.usuarioId;
+    if (!Number.isSafeInteger(Number(comanda_id)) || Number(comanda_id) < 1 || !Array.isArray(itens) || !itens.length || itens.length > 100 || itens.some(i => !i || !Number.isSafeInteger(Number(i.produto_id)) || Number(i.produto_id) < 1 || !Number.isSafeInteger(Number(i.quantidade)) || Number(i.quantidade) < 1 || (i.observacao != null && typeof i.observacao !== 'string'))) return res.status(400).json({ mensagem: 'Pedidos inválidos' });
     const estabelecimento_id = await getEstabelecimentoId(usuario_id);
-
-    if (!Number.isInteger(Number(quantidade)) || Number(quantidade) <= 0) return res.status(400).json({ mensagem: 'Quantidade inválida' });
     const connection = await db.getConnection();
-    let pedidoId;
+    const pedidos = [];
+    let mesa;
     try {
         await connection.beginTransaction();
-        const [comandas] = await connection.execute('SELECT * FROM comandas WHERE id=? AND estabelecimento_id=? AND status=\'aberta\' FOR UPDATE', [comanda_id, estabelecimento_id]);
-        const [produtos] = await connection.execute('SELECT * FROM produtos WHERE id=? AND estabelecimento_id=? AND arquivado_em IS NULL FOR UPDATE', [produto_id, estabelecimento_id]);
-        if (!comandas.length || !produtos.length) { await connection.rollback(); return res.status(404).json({ mensagem: 'Comanda aberta ou produto não encontrado' }); }
-        if (Number(produtos[0].disponivel_venda) === 0) { await connection.rollback(); return res.status(409).json({mensagem:"Produto indisponível para venda"}); }
-        if (produtos[0].tipo_produto === 'revenda') {
-            const [vinculos] = await connection.execute('SELECT pi.ingrediente_id FROM produto_ingredientes pi JOIN ingredientes i ON i.id=pi.ingrediente_id WHERE pi.produto_id=? AND i.estabelecimento_id=? AND i.arquivado_em IS NULL', [produto_id, estabelecimento_id]);
-            if (vinculos.length !== 1) { await connection.rollback(); return res.status(409).json({mensagem:'Produto de revenda sem vínculo válido de estoque'}); }
+        const [comandas] = await connection.execute("SELECT * FROM comandas WHERE id=? AND estabelecimento_id=? AND status='aberta' FOR UPDATE", [comanda_id, estabelecimento_id]);
+        if (!comandas.length) { await connection.rollback(); return res.status(404).json({ mensagem: 'Comanda aberta não encontrada' }); }
+        mesa = comandas[0].numero_mesa;
+        const catalogo = new Map();
+        for (const id of [...new Set(itens.map(i => Number(i.produto_id)))].sort((a,b) => a-b)) {
+            const [produtos] = await connection.execute('SELECT * FROM produtos WHERE id=? AND estabelecimento_id=? AND arquivado_em IS NULL FOR UPDATE', [id, estabelecimento_id]);
+            const produto = produtos[0];
+            if (!produto || Number(produto.disponivel_venda) === 0) { await connection.rollback(); return res.status(409).json({ mensagem: 'Produto indisponível para venda' }); }
+            if (produto.tipo_produto === 'revenda') {
+                const [vinculos] = await connection.execute('SELECT pi.ingrediente_id FROM produto_ingredientes pi JOIN ingredientes i ON i.id=pi.ingrediente_id WHERE pi.produto_id=? AND i.estabelecimento_id=? AND i.arquivado_em IS NULL', [id, estabelecimento_id]);
+                if (vinculos.length !== 1) { await connection.rollback(); return res.status(409).json({ mensagem: 'Produto de revenda sem vínculo válido de estoque' }); }
+            }
+            catalogo.set(id, produto);
         }
-        const [result] = await connection.execute('INSERT INTO pedidos (comanda_id,produto_id,quantidade,preco_unitario,criado_por,observacao,criado_por_nome) VALUES (?,?,?,?,?,?,?)', [comanda_id,produto_id,quantidade,produtos[0].preco_venda,usuario_id,observacao || null,req.usuario.nome]);
-        pedidoId = result.insertId;
-        await connection.execute('INSERT INTO status_pedido (pedido_id,status,criado_por,criado_por_nome) VALUES (?,?,?,?)', [pedidoId,'pendente',usuario_id,req.usuario.nome]);
+        for (const item of itens) {
+            const produto = catalogo.get(Number(item.produto_id));
+            const [result] = await connection.execute('INSERT INTO pedidos (comanda_id,produto_id,quantidade,preco_unitario,criado_por,observacao,criado_por_nome) VALUES (?,?,?,?,?,?,?)', [comanda_id, produto.id, Number(item.quantidade), produto.preco_venda, usuario_id, item.observacao || null, req.usuario.nome]);
+            await connection.execute('INSERT INTO status_pedido (pedido_id,status,criado_por,criado_por_nome) VALUES (?,?,?,?)', [result.insertId,'pendente',usuario_id,req.usuario.nome]);
+            pedidos.push({ id: result.insertId, nome: produto.nome, quantidade: item.quantidade });
+        }
         await connection.execute('UPDATE comandas SET total=(SELECT COALESCE(SUM(quantidade*preco_unitario),0) FROM pedidos WHERE comanda_id=?),updated_at=NOW() WHERE id=?', [comanda_id,comanda_id]);
         await connection.commit();
-        await registrarNotificacao(estabelecimento_id, `Pedido de ${produtos[0].nome} (${quantidade}x) adicionado à Mesa ${comandas[0].numero_mesa}`).catch(console.error);
-        await logAction(usuario_id,estabelecimento_id,'Comandas','Adicionou Item',`Adicionou pedido ${pedidoId}`,req.ip);
-    } catch(error) { await connection.rollback(); console.error(error); return res.status(500).json({ mensagem: 'Erro ao adicionar item' }); } finally { connection.release(); }
-
-    res.status(201).json({ mensagem: 'Item adicionado com sucesso', pedido_id: pedidoId });
+    } catch (error) { await connection.rollback(); console.error(error); return res.status(500).json({ mensagem: 'Erro ao adicionar pedidos' }); } finally { connection.release(); }
+    for (const pedido of pedidos) {
+        await registrarNotificacao(estabelecimento_id, `Pedido de ${pedido.nome} (${pedido.quantidade}x) adicionado à Mesa ${mesa}`).catch(console.error);
+        await logAction(usuario_id, estabelecimento_id, 'Comandas', 'Adicionou Item', `Adicionou pedido ${pedido.id}`, req.ip).catch(console.error);
+    }
+    res.status(201).json({ mensagem: 'Pedidos adicionados com sucesso', pedido_id: pedidos[0].id, pedido_ids: pedidos.map(p => p.id) });
 }
 
 async function removerItem(req, res) {

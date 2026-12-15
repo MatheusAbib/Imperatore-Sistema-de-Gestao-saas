@@ -55,3 +55,6 @@
     }
 }
 
+.ca-multipla.active,.op-atendente .produto-btn.ca-selecionado{border-color:#b85a3a;background:#f3e6df;color:#a34f34}
+.op-atendente .produto-btn{position:relative}.ca-marca{position:absolute;top:7px;right:7px;color:#b85a3a}.op-atendente .produto-btn[aria-pressed]{padding-top:24px}
+.ca-selecao{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-body);font-size:13px}.ca-selecao>div{display:flex;gap:8px;flex-wrap:wrap}.ca-revisao{display:grid;gap:12px}.ca-revisao-item{display:grid;gap:12px;padding:14px;border:1px solid var(--border-color);border-radius:8px}.ca-revisao-campos{display:grid;grid-template-columns:minmax(80px,1fr) minmax(0,3fr);gap:12px}.ca-revisao-campos .form-group{margin:0;min-width:0}.ca-revisao-campos input{width:100%}.ca-revisao .comanda-total-footer{padding:12px;border:1px solid var(--border-color);border-radius:8px}@media(max-width:480px){.ca-revisao-campos{grid-template-columns:1fr}.ca-selecao>div{width:100%}.ca-selecao>div .btn{flex:1}}
