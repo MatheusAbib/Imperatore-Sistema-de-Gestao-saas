@@ -9,7 +9,7 @@ O **Imperatore** é uma aplicação web de gestão voltada a restaurantes, bares
 
 O projeto centraliza informações operacionais e gerenciais, desde a composição e precificação dos produtos até o acompanhamento dos pedidos, fechamento de comandas e análise de vendas.
 
-> **Acesse o projeto online:** (https://imperatore-zeta.vercel.app/)
+> 🔗 **Acesse o projeto online:** (https://imperatore-zeta.vercel.app/)
 
 ## Documentação do Projeto
 
