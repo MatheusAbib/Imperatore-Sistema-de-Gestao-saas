@@ -10,7 +10,34 @@ O **Imperatore** é uma aplicação web de gestão voltada a restaurantes, bares
 O projeto centraliza informações operacionais e gerenciais, desde a composição e precificação dos produtos até o acompanhamento dos pedidos, fechamento de comandas e análise de vendas.
 
 > **Acesse o projeto online:** (https://imperatore-zeta.vercel.app/)
-> **Documentação:** [Documento do projeto (PDF)](./doc/Imperatore-documento.pdf)
+
+## Documentação do Projeto
+
+O Imperatore possui uma documentação complementar que formaliza seus processos operacionais, requisitos funcionais, regras de negócio e diretrizes de privacidade e proteção de dados pessoais.
+
+Esses documentos auxiliam na compreensão, manutenção e evolução do sistema, estabelecendo uma referência para desenvolvedores, gestores e demais envolvidos no projeto.
+
+| Documento | Descrição | Acesso |
+|---|---|---|
+| **Documentação Geral do Projeto** | Documento de referência sobre a concepção, os objetivos e a estrutura geral do Imperatore. | [Visualizar PDF](./doc/Imperatore-documento.pdf) |
+| **Modelagem de Processos (BPMN)** | Representação gráfica dos fluxos operacionais, atividades, decisões e responsabilidades dos envolvidos nos processos do sistema. | [Visualizar PDF](./doc/01-BPMN.pdf) |
+| **Regras de Negócio** | Formalização das condições, restrições, validações, cálculos e relacionamentos que orientam o comportamento do sistema. | [Visualizar PDF](./doc/02-Regras-de-Negocio.pdf) |
+| **Histórias de Usuário (User Stories)** | Descrição das necessidades dos diferentes perfis de usuário, acompanhadas de objetivos e critérios de aceitação das funcionalidades. | [Visualizar PDF](./doc/03-Historias-de-Usuario.pdf) |
+| **LGPD e Proteção de Dados** | Diretrizes para o tratamento de dados pessoais, finalidades, bases legais, direitos dos titulares, responsabilidades, segurança da informação e plano de adequação à Lei nº 13.709/2018. | [Visualizar PDF](./doc/04-LGPD-e-Privacidade.pdf) |
+
+### Privacidade e proteção de dados
+
+O projeto considera os princípios da Lei Geral de Proteção de Dados Pessoais (LGPD), incluindo finalidade, adequação, necessidade, transparência, segurança, prevenção e responsabilização.
+
+A documentação de privacidade estabelece diretrizes para o tratamento responsável das informações pessoais e apresenta medidas de proteção e recomendações para a evolução contínua do sistema.
+
+O documento constitui uma referência para o processo de adequação à legislação, não representando, isoladamente, uma certificação de conformidade jurídica.
+
+### Manutenção da documentação
+
+A documentação acompanha a evolução do Imperatore e deve ser revisada sempre que houver alterações relevantes nos processos operacionais, nas regras de negócio, nas funcionalidades ou no tratamento de dados pessoais.
+
+Todos os documentos estão disponíveis no diretório [`doc/`](./doc) deste repositório.
 
 ## Perfis de acesso
 
